@@ -1,5 +1,4 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-
 import DefaultLayout from '@/layouts/DefaultLayout'
 import DefaultLayoutStandAlone from '@/standalone/layouts/DefaultLayoutStandAlone'
 
@@ -12,6 +11,34 @@ const appRoutes = [
     meta: { 
       requiresAuth: true,
       title: 'Dashboard'
+    }
+  },
+  {
+    path: '/app/Dashboard2',
+    name: 'Dashboard2',
+    component: () => import(/* webpackChunkName: "reports" */ '@/views/Dashboard2.vue'),
+    meta: {
+      requiresAuth: true,
+      title: 'Dashboard2'
+    }
+  },
+  {
+    path: '/app/MTBFMTTR',
+    name: 'MTBFMTTR',
+    component: () => import(/* webpackChunkName: "reports" */ '@/views/MTBFMTTR.vue'),
+    meta: {
+      requiresAuth: true,
+      title: 'MTBFMTTR'
+    }
+  },
+
+  {
+    path: '/app/DashboardDataDisplay',
+    name: 'DashboardDataDisplay',
+    component: () => import(/* webpackChunkName: "reports" */ '@/views/DashboardDataDisplay.vue'),
+    meta: {
+      requiresAuth: true,
+      title: 'DashboardDataDisplay'
     }
   },
   // Add the uncommented Quality Operational route
@@ -35,9 +62,9 @@ const appRoutes = [
     }
   },
   {
-    path: '/app/problem-history',
-    name: 'problemHistory',
-    component: () => import(/* webpackChunkName: "reports" */ '@/views/problem-history/index.vue'),
+    path: '/app/ProblemHistory',
+    name: 'ProblemHistory',
+    component: () => import(/* webpackChunkName: "reports" */ '@/views/ProblemHistory.vue'),
     meta: {
       requiresAuth: true,
       title: 'Problem History'
