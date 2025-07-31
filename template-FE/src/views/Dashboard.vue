@@ -19,6 +19,7 @@
     <CCol lg="3" class="mb-3">
       <CCard style="width: 100%; height: 100%;">
         <CCardBody class="d-flex flex-column align-items-center justify-content-center">
+          
           <CRow class="mb-3">
             <div style="text-align: center;">
               <img
@@ -28,6 +29,7 @@
               />
             </div>
           </CRow>
+
           <CRow class="mb-3" style="font-size: x-large; font-weight: bold; font-family: 'Inter', sans-serif; text-align: center;">
             Smartandon
           </CRow>
@@ -35,13 +37,16 @@
           <CRow style="width: 100%;">
             <hr style="width: 100%;" />
           </CRow>
+          
           <CRow>
             Welcome to Smartandon
           </CRow>
         </CCardBody>
       </CCard>
     </CCol>
+
     <CCol lg="9" style="height: 100%;">
+      
       <div class="dashboard-cards-container">
         <div
           v-for="(card, index) in dashboardCards"
