@@ -86,56 +86,70 @@ const getProblemView = async (req, res, next) => {
     const { line } = req.query;
     const { problem } = req.query;
     const { problemCategory } = req.query;
+    const { limitView } = req.query;
+
+    console.log('Limit View:', limitView);
+
+    let limitClause = `LIMIT ${limit} OFFSET ${offset}`;
+    // if (limitView == 0) {
+    //   limitClause = ``;
+    //   console.log('Iyaaaaa');
+    // }
+    console.log('Limit Clauseee:', limitClause);
 
     // Build where clause for date filtering
-    let whereClause = 'WHERE fid IS NOT NULL';
+    let whereClause = 'WHERE e.fid IS NOT NULL';
     const replacements = {};
 
     if (startDate || finishDate) {
       if (startDate == finishDate) {
-        whereClause += ` AND fstart_time LIKE '%${startDate}%'`;
-        whereClause += ` AND fstart_time LIKE '%${finishDate}%'`;
+        whereClause += ` AND e.fstart_time LIKE '%${startDate}%'`;
+        whereClause += ` AND e.fstart_time LIKE '%${finishDate}%'`;
       } else {
         if (startDate) {
-          whereClause += ` AND fstart_time >= '${startDate}'`;
+          whereClause += ` AND e.fstart_time >= '${startDate}'`;
           replacements.startDate = startDate;
         }
         if (finishDate) {
-          whereClause += ` AND fend_time <= '${finishDate}'`;
+          whereClause += ` AND e.fend_time <= '${finishDate}'`;
           replacements.finishDate = finishDate;
         }
       }
     }
     if (machineName) {
-      whereClause += ` AND fmc_name LIKE '%${machineName}%'`;
+      whereClause += ` AND e.fmc_name LIKE '%${machineName}%'`;
     }
     if (line) {
-      whereClause += ` AND line_id = ${line}`;
+      whereClause += ` AND e.line_id = ${line}`;
     }
     if (problem) {
-      whereClause += ` AND ferror_name LIKE '%${problem}%'`;
+      whereClause += ` AND e.ferror_name LIKE '%${problem}%'`;
     }
 
     if (problemCategory) {
-      whereClause += ` AND (problemCategory = ${problemCategory}`;
+      whereClause += ` AND (e.problemCategory = ${problemCategory}`;
       if (problemCategory == 3) {
         whereClause += ` 
-          OR (
-            ((fdur >= 120 AND fdur < 659) AND (line_id = 1 OR line_id = 2)) OR
-            ((fdur >= 120 AND fdur < 359) AND (line_id IN (3,4,5,6))) OR
-            (fdur >= 15 AND fdur < 179 AND line_id = 7)
-          )
-        `;
+        OR (
+          ((e.fdur >= 120 AND e.fdur < 659) AND (e.line_id = 1 OR e.line_id = 2)) OR
+          ((e.fdur >= 120 AND e.fdur < 359) AND (e.line_id IN (3,4,5,6))) OR
+          (e.fdur >= 15 AND e.fdur < 179 AND e.line_id = 7)
+        )
+      `;
       } else if (problemCategory == 4) {
         whereClause += ` 
-          OR (
-          ((fdur >= 659) AND (line_id = 1 OR line_id = 2)) OR
-          ((fdur >= 359) AND (line_id IN (3,4,5,6))) OR
-          (fdur >= 179 AND line_id = 7)
+        OR (
+          ((e.fdur >= 659) AND (e.line_id = 1 OR e.line_id = 2)) OR
+          ((e.fdur >= 359) AND (e.line_id IN (3,4,5,6))) OR
+          (e.fdur >= 179 AND e.line_id = 7)
         )
-        `;
+      `;
       }
       whereClause += `)`;
+    }
+
+    if (limitView == 0) {
+      whereClause += ` AND fend_time IS NULL`;
     }
 
     // if (problemCategory == 4) {
@@ -149,13 +163,12 @@ const getProblemView = async (req, res, next) => {
     //   whereClause += `)`;
     // }
 
-    console.log('KONTOL');
     console.log(whereClause);
 
     // Query total count
     const countQuery = `
       SELECT COUNT(*) as total
-      FROM v_current_error_2
+      FROM v_current_error_2 e
       ${whereClause}
     `;
     const [countResult] = await sequelize.query(countQuery, { replacements });
@@ -164,71 +177,78 @@ const getProblemView = async (req, res, next) => {
     // Query paginated data
     const dataQuery = `
       SELECT
-        fid,
-        line_id,
-        fline,
-        fmc_name,
-        fmaker,
-        foperation_no,
-        freg,
-        fbit,
-        ferror_name,
-        ferror_detail,
-        fstart_time,
-        fend_time,
-        fdur,
-        foperator,
-        fshift,
-        freal_prob,
-        fav_categoty,
-        froot_cause,
-        fstep_repair,
-        fpart_change,
-        fpermanet_cm,
-        fwhy_analisys,
-        fpdf_report,
-        fimage,
-        fDescImage,
-        tmp,
-        fpermanet_cm_lama,
-        fyokoten,
-        fyokoten_date,
-        fyokoten_pic,
-        fiveWhyLhApprove,
-        fiveWhyShApprove,
-        fiveWhyLhFeedback,
-        fiveWhyShFeedback,
-        cmLhApprove,
-        cmShApprove,
-        cmLhFeedback,
-        cmShFeedback,
-        temporaryAction,
-        cmDhApprove,
-        cmDhFeedback,
-        cmTlApprove,
-        cmTlFeedback,
-        fattachment,
-        id_m_problem_member,
-        id_member_thema,
-        fname_theme_member,
-        fimage_member,
-        why1_img,
-        fstep_new,
-        gapIlustrasi,
-        why2_img,
-        why12_img,
-        why22_img,
-        oCategory,
-        qCategory,
-        problemCategory,
-        file_report
-      FROM v_current_error_2
+        e.fid,
+        e.line_id,
+        e.fline,
+        e.fmc_name,
+        e.fmaker,
+        e.foperation_no,
+        e.freg,
+        e.fbit,
+        e.ferror_name,
+        e.ferror_detail,
+        e.fstart_time,
+        e.fend_time,
+        e.fdur,
+        e.foperator,
+        e.fshift,
+        e.freal_prob,
+        e.fav_categoty,
+        e.froot_cause,
+        e.fstep_repair,
+        e.fpart_change,
+        e.fpermanet_cm,
+        e.fwhy_analisys,
+        e.fpdf_report,
+        e.fimage,
+        e.fDescImage,
+        e.tmp,
+        e.fpermanet_cm_lama,
+        e.fyokoten,
+        e.fyokoten_date,
+        e.fyokoten_pic,
+        e.id_member_thema,
+        e.fname_theme_member,
+        e.fimage_member,
+        e.why1_img,
+        e.fstep_new,
+        e.gapIlustrasi,
+        e.why2_img,
+        e.why12_img,
+        e.why22_img,
+        e.oCategory,
+        e.qCategory,
+        e.problemCategory,
+        e.file_report,
+        el.fiveWhyLhApprove,
+        el.fiveWhyShApprove,
+        el.fiveWhyLhFeedback,
+        el.fiveWhyShFeedback,
+        el.cmLhApprove,
+        el.cmShApprove,
+        el.cmLhFeedback,
+        el.cmShFeedback,
+        el.temporaryAction,
+        el.cmDhApprove,
+        el.cmDhFeedback,
+        el.cmTlApprove,
+        el.cmTlFeedback,
+        el.fattachment,
+        el.id_m_problem_member
+
+      FROM v_current_error_2 e
+      LEFT JOIN tb_error_log_2 el ON el.fid = e.fid
       ${whereClause}
       ORDER BY fid ASC
-      LIMIT :limit OFFSET :offset
+      ${limitClause}
     `;
-    replacements.limit = limit;
-    replacements.offset = offset;
+    
+
+
+
+
+    console.log('Problem View Query:', dataQuery);
+    console.log('Problem View');
 
     const [problemsView] = await sequelize.query(dataQuery, {
       replacements,
@@ -248,75 +268,80 @@ const getProblemView = async (req, res, next) => {
 const getProblemById = async (req, res, next) => {
   try {
     const { fid } = req.params;
+
     const query = `
       SELECT
-        fid,
-        line_id,
-        fline,
-        fmc_name,
-        fmaker,
-        foperation_no,
-        freg,
-        fbit,
-        ferror_name,
-        ferror_detail,
-        fstart_time,
-        fend_time,
-        fdur,
-        foperator,
-        fshift,
-        freal_prob,
-        fav_categoty,
-        froot_cause,
-        fstep_repair,
-        fpart_change,
-        fpermanet_cm,
-        fwhy_analisys,
-        fpdf_report,
-        fimage,
-        fDescImage,
-        tmp,
-        fpermanet_cm_lama,
-        fyokoten,
-        fyokoten_date,
-        fyokoten_pic,
-        fiveWhyLhApprove,
-        fiveWhyShApprove,
-        fiveWhyLhFeedback,
-        fiveWhyShFeedback,
-        cmLhApprove,
-        cmShApprove,
-        cmLhFeedback,
-        cmShFeedback,
-        temporaryAction,
-        cmDhApprove,
-        cmDhFeedback,
-        cmTlApprove,
-        cmTlFeedback,
-        fattachment,
-        id_m_problem_member,
-        id_member_thema,
-        fname_theme_member,
-        fimage_member,
-        why1_img,
-        fstep_new,
-        gapIlustrasi,
-        why2_img,
-        why12_img,
-        why22_img,
-        oCategory,
-        qCategory,
-        problemCategory,
-        file_report,
-        fpermanet_cm as countermeasureKenapaTerjadi,
-        fpermanet_cm_lama as countermeasureKenapaLama
-      FROM v_current_error_2
-      WHERE fid = :fid
+        e.fid,
+        e.line_id,
+        e.fline,
+        e.fmc_name,
+        e.fmaker,
+        e.foperation_no,
+        e.freg,
+        e.fbit,
+        e.ferror_name,
+        e.ferror_detail,
+        e.fstart_time,
+        e.fend_time,
+        e.fdur,
+        e.foperator,
+        e.fshift,
+        e.freal_prob,
+        e.fav_categoty,
+        e.froot_cause,
+        e.fstep_repair,
+        e.fpart_change,
+        e.fpermanet_cm,
+        e.fwhy_analisys,
+        e.fpdf_report,
+        e.fimage,
+        e.fDescImage,
+        e.tmp,
+        e.fpermanet_cm_lama,
+        e.fyokoten,
+        e.fyokoten_date,
+        e.fyokoten_pic,
+        e.id_member_thema,
+        e.fname_theme_member,
+        e.fimage_member,
+        e.why1_img,
+        e.fstep_new,
+        e.gapIlustrasi,
+        e.why2_img,
+        e.why12_img,
+        e.why22_img,
+        e.oCategory,
+        e.qCategory,
+        e.problemCategory,
+        e.file_report,
+        e.fpermanet_cm as countermeasureKenapaTerjadi,
+        e.fpermanet_cm_lama as countermeasureKenapaLama,
+        el.fiveWhyLhApprove,
+        el.fiveWhyShApprove,
+        el.fiveWhyLhFeedback,
+        el.fiveWhyShFeedback,
+        el.cmLhApprove,
+        el.cmShApprove,
+        el.cmLhFeedback,
+        el.cmShFeedback,
+        el.temporaryAction,
+        el.cmDhApprove,
+        el.cmDhFeedback,
+        el.cmTlApprove,
+        el.cmTlFeedback,
+        el.fattachment,
+        el.id_m_problem_member
+
+      FROM v_current_error_2 e
+      LEFT JOIN tb_error_log_2 el ON el.fid = e.fid
+      WHERE e.fid = :fid
       LIMIT 1
     `;
+
     const [result] = await sequelize.query(query, {
       replacements: { fid },
     });
+
     if (result.length === 0) {
       return res.status(httpStatus.NOT_FOUND).json({ message: 'Problem not found' });
     }
@@ -324,11 +349,25 @@ const getProblemById = async (req, res, next) => {
     const query2 = `
       SELECT
         tb.type_uraian as typeUraian,
-        tb.ilustration as ilustration
+        tb.ilustration as ilustration,
+        tb.desc_nm as desc_nm
       FROM tb_r_uraian tb
       WHERE tb.error_id = :fid
     `
+
+    const query3 = `
+      SELECT
+        tb.type_uraian as typeUraian,
+        tb.desc_nm as desc_nm
+      FROM tb_r_uraian tb
+      WHERE tb.error_id = :fid
+    `
+
     const [uraianResult] = await sequelize.query(query2, {
+      replacements: { fid },
+    });
+
+    const [descResult] = await sequelize.query(query3, {
       replacements: { fid },
     });
 
@@ -338,9 +377,12 @@ const getProblemById = async (req, res, next) => {
         acc[item.typeUraian] = item.ilustration;
         return acc;
       }, {}),
+      descResult: descResult.reduce((desc, item) => {
+        desc[item.typeUraian] = item.desc_nm;
+        return desc;
+      }, {}),
     }
     console.log('Final Result:', finalResult);
-
     res.status(httpStatus.OK).json(finalResult);
   } catch (error) {
     next(error);
@@ -351,7 +393,7 @@ const updateProblem = async (req, res, next) => {
   try {
     const {
       machineName,
-      lineName,
+      line,
       problemDescription,
       operator,
       fid,
@@ -399,15 +441,16 @@ const updateProblem = async (req, res, next) => {
       qCategory,
     } = req.body;
     console.log('UPDATE PROBLEM BODY:', req.body);
+    console.log('Problems from body:', problemDescription);
 
     if (!fid) {
       return res.status(httpStatus.BAD_REQUEST).json({ message: 'Problem ID (fid) is required' });
     }
 
-    const updateFields = [];
+    // const updateFields = [];
     const replacements = {
       machineName,
-      lineName,
+      line,
       problemDescription,
       operator,
       fid,
@@ -619,6 +662,106 @@ const updateProblem = async (req, res, next) => {
     //   return res.status(httpStatus.BAD_REQUEST).json({ message: 'No fields to update' });
     // }
 
+    replacements.countermeasureKenapaTerjadi =
+      typeof countermeasureKenapaTerjadi === 'object'
+        ? JSON.stringify(countermeasureKenapaTerjadi)
+        : countermeasureKenapaTerjadi;
+
+    replacements.countermeasureKenapaLama =
+      typeof countermeasureKenapaLama === 'object' ? JSON.stringify(countermeasureKenapaLama) : countermeasureKenapaLama;
+
+    console.log('Replacements:', replacements);
+
+    const updateFields = [
+      't1.ferror_name = :problemDescription',
+      't1.foperator = :operator',
+      't1.fiveWhyShFeedback = :comments5WhySH',
+      't1.fiveWhyLhFeedback = :comments5WhyLH',
+      't1.temporaryAction = :itemTemporaryAction',
+      't1.fpart_change = :partChange',
+      't1.oCategory = :oCategory',
+      't1.qCategory = :qCategory',
+      't1.fyokoten = :yokoten',
+      't1.problemCategory = :problemCategory',
+      't1.why1_img = :whyImage',
+      't1.why2_img = :whyLamaImage',
+      't1.fpermanet_cm = :countermeasureKenapaTerjadi',
+      't1.fpermanet_cm_lama = :countermeasureKenapaLama',
+      't1.fstep_repair = :stepRepair',
+      't1.fstart_time = :startDate',
+      't1.fend_time = :finishDate',
+    ];
+
+    let updateField = 't1.fmc_id = t2.fid';
+
+    if (machineName && machineName !== '' && Number.isInteger(Number(machineName))) {
+      updateField += `, t1.fmc_id = :machineName`;
+    }
+    if (problemDescription) {
+      updateField += `, t1.ferror_name = :problemDescription`;
+    }
+    if (operator) {
+      updateField += `, t1.foperator = :operator`;
+    }
+    if (gapBetweenStandarAndActual) {  
+      updateField += `, t1.gapIlustrasi = :gapBetweenStandarAndActual`;
+    }
+    if (avCategory) {
+      updateField += `, t1.fav_categoty = :avCategory`;
+    }
+    if (shift) {
+      updateField += `, t1.fshift = :shift`;
+    }
+    if (startDate) {
+      // Convert to WIB timezone if needed
+      const startDateWIB = new Date(startDate);
+      startDateWIB.setHours(startDateWIB.getHours() + 7); // Adjust to WIB
+      updateField += `, t1.fstart_time = :startDate`;
+      replacements.startDate = startDateWIB.toISOString().slice(0, 19).replace('T', ' ');
+    }
+    if (finishDate) {
+      // Convert to WIB timezone if needed
+      const finishDateWIB = new Date(finishDate);
+      finishDateWIB.setHours(finishDateWIB.getHours() + 7); // Adjust to WIB
+      updateField += `, t1.fend_time = :finishDate`;
+      replacements.finishDate = finishDateWIB.toISOString().slice(0, 19).replace('T', ' ');
+    }
+    if (problemCategory) {
+      updateField += `, t1.problemCategory = :problemCategory`;
+    }
+    if (itemTemporaryAction) {
+      updateField += `, t1.temporaryAction = :itemTemporaryAction`;
+    }
+    if (whyImage) {
+      updateField += `, t1.why1_img = :whyImage`;
+    }
+    if (oCategory) {
+      updateField += `, t1.oCategory = :oCategory`;
+    }
+    if (stepRepair) {
+      updateField += `, t1.fstep_repair = :stepRepair`;
+    }
+    if (partChange) {
+      updateField += `, t1.fpart_change = :partChange`;
+    }
+    // if (countermeasureKenapaTerjadi) {
+    //   updateField += `, t1.fpermanet_cm = :countermeasureKenapaTerjadi`;
+    // }
+    if (yokoten) {
+      updateField += `, t1.fyokoten = :yokoten`;
+    }
+    if (qCategory) {
+      updateField += `, t1.qCategory = :qCategory`;
+    }
+    if (whyLamaImage) {
+      updateField += `, t1.why2_img = :whyLamaImage`;
+    }
+    if (countermeasureKenapaLama) {
+      updateField += `, t1.fpermanet_cm_lama = :countermeasureKenapaLama`;
+    }
+    // if (attachmentMeeting) {
+    //   updateField += `, t1.fpermanet_cm_lama = :attachmentMeeting`;
+    // }
     if (req.files) {
       console.log('Files uploaded:', req.files);
       if (req.files.actualImage) {
@@ -633,7 +776,7 @@ const updateProblem = async (req, res, next) => {
         const fileObj = req.files.uploadImage[0];
         const ext = path.extname(fileObj.originalname);
         const newPath = `./upload/${path.basename(fileObj.path)}${ext}`;
-        
+
         fs.renameSync(fileObj.path, newPath);
         replacements.uploadImage = newPath;
       }
@@ -650,14 +793,18 @@ const updateProblem = async (req, res, next) => {
         const ext = path.extname(fileObj.originalname);
         const newPath = `./upload/${path.basename(fileObj.path)}${ext}`;
         fs.renameSync(fileObj.path, newPath);
-        replacements.whyImage = newPath;
+        if (newPath) {
+          updateField += `, t1.why1_img = '${newPath}'`;
+        }
       }
       if (req.files.whyLamaImage) {
         const fileObj = req.files.whyLamaImage[0];
         const ext = path.extname(fileObj.originalname);
         const newPath = `./upload/${path.basename(fileObj.path)}${ext}`;
         fs.renameSync(fileObj.path, newPath);
-        replacements.whyLamaImage = newPath;
+        if (newPath) {
+          updateField += `, t1.why2_img = '${newPath}'`;
+        }
       }
       if (req.files.uploadFile) {
         const fileObj = req.files.uploadFile[0];
@@ -668,7 +815,12 @@ const updateProblem = async (req, res, next) => {
         }
         const newPath = `./reports/uploads/${fid}_${problemDescription}/${path.basename(fileObj.path)}${ext}`;
         fs.renameSync(fileObj.path, newPath);
-        replacements.uploadFile = newPath;
+        if (newPath) {
+          replacements.uploadFile = newPath;
+          updateField += `, t1.file_report = :uploadFile`;
+        }
+        console.log('New path for uploadFile:', newPath);
+        console.log('File upload completed:', fileObj.uploadFile);
       }
       if (req.files.attachmentMeeting) {
         const fileObj = req.files.attachmentMeeting[0];
@@ -676,6 +828,7 @@ const updateProblem = async (req, res, next) => {
         const newPath = `./upload/${path.basename(fileObj.path)}${ext}`;
         fs.renameSync(fileObj.path, newPath);
         replacements.attachmentMeeting = newPath;
+        updateField += `, t1.fattachment_meeting = :attachmentMeeting`;
       }
       if (req.files.file_report) {
         const fileObj = req.files.file_report[0];
@@ -683,69 +836,108 @@ const updateProblem = async (req, res, next) => {
         const newPath = `./upload/${path.basename(fileObj.path)}${ext}`;
         fs.renameSync(fileObj.path, newPath);
         replacements.file_report = newPath;
+        updateField += `, t1.ffile_report = :file_report`;
       }
     }
+    
+    // countermeasureKenapaTerjadi =
+    // typeof countermeasureKenapaTerjadi === 'object'
+    // ? JSON.stringify(countermeasureKenapaTerjadi)
+    // : countermeasureKenapaTerjadi;
+    
+    // countermeasureKenapaLama =
+    // typeof countermeasureKenapaLama === 'object' ? JSON.stringify(countermeasureKenapaLama) : countermeasureKenapaLama;
 
-    replacements.countermeasureKenapaTerjadi =
-      typeof countermeasureKenapaTerjadi === 'object'
-        ? JSON.stringify(countermeasureKenapaTerjadi)
-        : countermeasureKenapaTerjadi;
-
-    replacements.countermeasureKenapaLama =
-      typeof countermeasureKenapaLama === 'object' ? JSON.stringify(countermeasureKenapaLama) : countermeasureKenapaLama;
-
+    if (countermeasureKenapaTerjadi) {
+      updateField += `, t1.fpermanet_cm = :countermeasureKenapaTerjadi`;
+    }
+    if (countermeasureKenapaLama) {
+      updateField += `, t1.fpermanet_cm_lama = :countermeasureKenapaLama`;
+    }
+    
     console.log('Replacements:', replacements);
-
     const updateQuery = `
       UPDATE tb_error_log_2 t1
       JOIN tb_mc t2 ON t1.fmc_id = t2.fid
       LEFT JOIN m_problem_member mpm ON t1.fid = mpm.id_m_problem
       LEFT JOIN tb_mt_member tmm ON tmm.fid = mpm.id_m_member
-      SET 
-        t1.fmc_id = t2.fid,
-        t1.ferror_name = :problemDescription,
-        t1.foperator = :operator,
-        t1.fiveWhyShFeedback = :comments5WhySH,
-        t1.fiveWhyLhFeedback = :comments5WhyLH,
-        t1.temporaryAction = :itemTemporaryAction,
-        t1.fpart_change = :partChange,
-        t1.oCategory = :oCategory,
-        t1.qCategory = :qCategory,
-        t1.fyokoten = :yokoten,
-        t1.problemCategory = :problemCategory,
-        t1.why1_img = :whyImage,
-        t1.why2_img = :whyLamaImage,
-        t1.fpermanet_cm = :countermeasureKenapaTerjadi,
-        t1.fpermanet_cm_lama = :countermeasureKenapaLama,
-        t1.fstep_repair = :stepRepair,
-        t1.file_report = :uploadFile
+      SET ${updateField}
       WHERE t1.fid = :fid;
     `;
     await sequelize.query(updateQuery, { replacements });
 
-    const tbUraianData = {
-      general: replacements.uploadImage,
-      actual: replacements.actualImage,
-      standard: replacements.standartImage,
+    console.log('Update Query:', updateQuery);
+
+    const uraianKeys = ['general', 'standard', 'actual'];
+    const uraianData = {
+      general: {
+        type_uraian: 'general',
+        ilustration: replacements.uploadImage || null,
+        desc_nm: replacements.uraianKejadian || null
+      },
+      standard: {
+        type_uraian: 'standard',
+        ilustration: replacements.standartImage || null,
+        desc_nm: replacements.ilustrasiStandart || null
+      },
+      actual: {
+        type_uraian: 'actual',
+        ilustration: replacements.actualImage || null,
+        desc_nm: replacements.ilustrasiActual || null
+      }
     };
 
-    for (const key of Object.keys(tbUraianData)) {
-      if (tbUraianData[key]) {
-        const updateUraianQuery = `
-          UPDATE tb_r_uraian t1
-          SET t1.ilustration = :ilustration_${key}
-          WHERE t1.error_id = :fid AND t1.type_uraian = :type_uraian_${key}
+    // Process each uraian type
+    for (const key of uraianKeys) {
+      const item = uraianData[key];
+      
+      // Always process even if data is null to ensure consistency
+      const checkQuery = `
+        SELECT COUNT(*) as count FROM tb_r_uraian 
+        WHERE error_id = :fid AND type_uraian = :type_uraian
+      `;
+      
+      const [checkResult] = await sequelize.query(checkQuery, { 
+        replacements: { 
+          fid: replacements.fid, 
+          type_uraian: item.type_uraian 
+        } 
+      });
+
+      if (checkResult[0].count === 0) {
+        // Insert new record
+        const insertQuery = `
+          INSERT INTO tb_r_uraian (error_id, type_uraian, ilustration, desc_nm)
+          VALUES (:fid, :type_uraian, :ilustration, :desc_nm)
         `;
-        const uraianReplacements = {
-          fid: replacements.fid,
-          [`type_uraian_${key}`]: key,
-          [`ilustration_${key}`]: tbUraianData[key],
-        };
-        await sequelize.query(updateUraianQuery, { replacements: uraianReplacements });
+        await sequelize.query(insertQuery, { 
+          replacements: {
+            fid: replacements.fid,
+            type_uraian: item.type_uraian,
+            ilustration: item.ilustration,
+            desc_nm: item.desc_nm
+          }
+        });
+      } else {
+        // Update existing record
+        const updateQuery = `
+          UPDATE tb_r_uraian 
+          SET ilustration = :ilustration, desc_nm = :desc_nm
+          WHERE error_id = :fid AND type_uraian = :type_uraian
+        `;
+        await sequelize.query(updateQuery, { 
+          replacements: {
+            fid: replacements.fid,
+            type_uraian: item.type_uraian,
+            ilustration: item.ilustration,
+            desc_nm: item.desc_nm
+          }
+        });
       }
-    }
+    };
 
     res.status(httpStatus.OK).json({ status: 'success', message: 'Problem updated successfully' });
+
   } catch (error) {
     next(error);
   }
