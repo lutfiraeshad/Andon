@@ -115,33 +115,35 @@
                     v-if="displayUploadImgImage"
                     @click="showFullSizeImageUpload = true"
                   />
-                  <CModal
-                    :visible="showFullSizeImageUpload"
-                    @update:visible="val => showFullSizeImageUpload = val"
-                    @close="showFullSizeImageUpload = false"
-                    size="lg"
-                    aria-labelledby="fullSizeImageLabel"
-                    centered
-                  >
-                    <CModalHeader>
-                      <CModalTitle id="fullSizeImageLabel">Upload Image Preview</CModalTitle>
-                    </CModalHeader>
-      
-                    <CModalBody style="text-align: center;">
-                      <img :src="displayUploadImgImage" style="max-width: 100%; max-height: 80vh;" />
-                    </CModalBody>
-      
-                    <CModalFooter>
-                      <CButton color="secondary" size="sm" @click="showFullSizeImageUpload = false">Close</CButton>
-                    </CModalFooter>
-                    
-                  </CModal>
                 </CCol>
               </CRow>
             </CCardBody>
           </CCard>
         </CCol>
       </CRow>
+
+      <CModal
+        :visible="showFullSizeImageUpload"
+        @update:visible="val => showFullSizeImageUpload = val"
+        @close="showFullSizeImageUpload = false"
+        size="lg"
+        aria-labelledby="fullSizeImageLabel"
+        centered
+      >
+        <CModalHeader>
+          <CModalTitle id="fullSizeImageLabel">Upload Image Preview</CModalTitle>
+        </CModalHeader>
+
+        <CModalBody style="text-align: center;">
+          <img :src="displayUploadImgImage" style="max-width: 100%; max-height: 80vh;" />
+        </CModalBody>
+
+        <CModalFooter>
+          <CButton color="secondary" size="sm" @click="showFullSizeImageUpload = false">Close</CButton>
+        </CModalFooter>
+        
+      </CModal>
+
       <CRow class="mb-3">
         <CCol>
           <CCard>
@@ -173,32 +175,34 @@
                     v-if="displayStandardImage"
                     @click="showFullSizeImageStandart = true"
                   />
-                  <CModal
-                    :visible="showFullSizeImageStandart"
-                    @update:visible="val => showFullSizeImageStandart = val"
-                    @close="showFullSizeImageStandart = false"
-                    size="lg"
-                    aria-labelledby="fullSizeImageStandartLabel"
-                    centered
-                  >
-                    <CModalHeader>
-                      <CModalTitle id="fullSizeImageStandartLabel">Standart Image Preview</CModalTitle>
-                    </CModalHeader>
-      
-                    <CModalBody style="text-align: center;">
-                      <img :src="displayStandardImage" style="max-width: 100%; max-height: 80vh;" />
-                    </CModalBody>
-      
-                    <CModalFooter>
-                      <CButton color="secondary" size="sm" @click="showFullSizeImageStandart = false">Close</CButton>
-                    </CModalFooter>
-                  </CModal>
                 </CCol>
               </CRow>
             </CCardBody>
           </CCard>
         </CCol>
       </CRow>
+
+      <CModal
+        :visible="showFullSizeImageStandart"
+        @update:visible="val => showFullSizeImageStandart = val"
+        @close="showFullSizeImageStandart = false"
+        size="lg"
+        aria-labelledby="fullSizeImageStandartLabel"
+        centered
+      >
+        <CModalHeader>
+          <CModalTitle id="fullSizeImageStandartLabel">Standart Image Preview</CModalTitle>
+        </CModalHeader>
+
+        <CModalBody style="text-align: center;">
+          <img :src="displayStandardImage" style="max-width: 100%; max-height: 80vh;" />
+        </CModalBody>
+
+        <CModalFooter>
+          <CButton color="secondary" size="sm" @click="showFullSizeImageStandart = false">Close</CButton>
+        </CModalFooter>
+      </CModal>
+
       <CRow class="mb-3">
         <CCol>
           <CCard>
@@ -230,32 +234,34 @@
                     v-if="displayActualImage"
                     @click="showFullSizeImageActual = true"
                   />
-                  <CModal
-                    :visible="showFullSizeImageActual"
-                    @update:visible="val => showFullSizeImageActual = val"
-                    @close="showFullSizeImageActual = false"
-                    size="lg"
-                    aria-labelledby="fullSizeImageActualLabel"
-                    centered
-                  >
-                    <CModalHeader>
-                      <CModalTitle id="fullSizeImageActualLabel">Actual Image Preview</CModalTitle>
-                    </CModalHeader>
-      
-                    <CModalBody style="text-align: center;">
-                      <img :src="displayActualImage" style="max-width: 100%; max-height: 80vh;" />
-                    </CModalBody>
-      
-                    <CModalFooter>
-                      <CButton color="secondary" size="sm" @click="showFullSizeImageActual = false">Close</CButton>
-                    </CModalFooter>
-                  </CModal>
                 </CCol>
               </CRow>
             </CCardBody>
           </CCard>
         </CCol>
       </CRow>
+
+      <CModal
+        :visible="showFullSizeImageActual"
+        @update:visible="val => showFullSizeImageActual = val"
+        @close="showFullSizeImageActual = false"
+        size="lg"
+        aria-labelledby="fullSizeImageActualLabel"
+        centered
+      >
+        <CModalHeader>
+          <CModalTitle id="fullSizeImageActualLabel">Actual Image Preview</CModalTitle>
+        </CModalHeader>
+
+        <CModalBody style="text-align: center;">
+          <img :src="displayActualImage" style="max-width: 100%; max-height: 80vh;" />
+        </CModalBody>
+
+        <CModalFooter>
+          <CButton color="secondary" size="sm" @click="showFullSizeImageActual = false">Close</CButton>
+        </CModalFooter>
+      </CModal>
+
       <CRow md="12" class="mb-3">
         <CCol>
           <label style="font-size: medium; font-weight: bold;" class="form-label">Gap Between Standar and Actual</label>
@@ -404,7 +410,7 @@
           />
         </CCol>
       </CRow>
-      <CRow md="12" class="mb-3">
+      <!-- <CRow md="12" class="mb-3">
         <CCol>
           <CCard>
             <CCardBody>
@@ -479,7 +485,7 @@
             </CCardBody>
           </CCard>
         </CCol>
-      </CRow>
+      </CRow> -->
       <CRow md="12" class="mb-3">
         <CCol>
           <CCard>
@@ -529,33 +535,35 @@
                     v-if="displayImg_problem"
                     @click="showFullSizeImage = true"
                   />
-                  <CModal
-                    :visible="showFullSizeImage"
-                    @update:visible="val => showFullSizeImage = val"
-                    @close="showFullSizeImage = false"
-                    size="lg"
-                    aria-labelledby="fullSizeImageLabel"
-                    centered
-                  >
-                    <CModalHeader>
-                      <CModalTitle id="fullSizeImageLabel">5 Why (Kenapa Terjadi) Image Preview</CModalTitle>
-                    </CModalHeader>
-      
-                    <CModalBody style="text-align: center;">
-                      <img :src="displayImg_problem" style="max-width: 100%; max-height: 80vh;" />
-                    </CModalBody>
-      
-                    <CModalFooter>
-                      <CButton color="secondary" size="sm" @click="showFullSizeImage = false">Close</CButton>
-                    </CModalFooter>
-                    
-                  </CModal>
                 </CCol>
               </CRow>
             </CCardBody>
           </CCard>
         </CCol>
       </CRow>
+
+      <CModal
+        :visible="showFullSizeImage"
+        @update:visible="val => showFullSizeImage = val"
+        @close="showFullSizeImage = false"
+        size="lg"
+        aria-labelledby="fullSizeImageLabel"
+        centered
+      >
+        <CModalHeader>
+          <CModalTitle id="fullSizeImageLabel">5 Why (Kenapa Terjadi) Image Preview</CModalTitle>
+        </CModalHeader>
+
+        <CModalBody style="text-align: center;">
+          <img :src="displayImg_problem" style="max-width: 100%; max-height: 80vh;" />
+        </CModalBody>
+
+        <CModalFooter>
+          <CButton color="secondary" size="sm" @click="showFullSizeImage = false">Close</CButton>
+        </CModalFooter>
+        
+      </CModal>
+
       <CRow md="12" class="mb-3">
         <CCol>
           <CCard>
@@ -577,33 +585,35 @@
                     v-if="displayWhyLamaImage"
                     @click="showFullSizeImageLama = true"
                   />
-                  <CModal
-                    :visible="showFullSizeImageLama"
-                    @update:visible="val => showFullSizeImageLama = val"
-                    @close="showFullSizeImageLama = false"
-                    size="lg"
-                    aria-labelledby="fullSizeImageLabel"
-                    centered
-                  >
-                    <CModalHeader>
-                      <CModalTitle id="fullSizeImageLabel">5 Why (Kenapa Lama) Image Preview</CModalTitle>
-                    </CModalHeader>
-      
-                    <CModalBody style="text-align: center;">
-                      <img :src="displayWhyLamaImage" style="max-width: 100%; max-height: 80vh;" />
-                    </CModalBody>
-      
-                    <CModalFooter>
-                      <CButton color="secondary" size="sm" @click="showFullSizeImageLama = false">Close</CButton>
-                    </CModalFooter>
-                    
-                  </CModal>
                 </CCol>
               </CRow>
             </CCardBody>
           </CCard>
         </CCol>
       </CRow>
+
+      <CModal
+        :visible="showFullSizeImageLama"
+        @update:visible="val => showFullSizeImageLama = val"
+        @close="showFullSizeImageLama = false"
+        size="lg"
+        aria-labelledby="fullSizeImageLabel"
+        centered
+      >
+        <CModalHeader>
+          <CModalTitle id="fullSizeImageLabel">5 Why (Kenapa Lama) Image Preview</CModalTitle>
+        </CModalHeader>
+
+        <CModalBody style="text-align: center;">
+          <img :src="displayWhyLamaImage" style="max-width: 100%; max-height: 80vh;" />
+        </CModalBody>
+
+        <CModalFooter>
+          <CButton color="secondary" size="sm" @click="showFullSizeImageLama = false">Close</CButton>
+        </CModalFooter>
+        
+      </CModal>
+      
       <CRow md="12" class="mb-3">
         <CCol>
           <CCard>
@@ -694,21 +704,49 @@
           </CCard>
         </CCol>
       </CRow>
+      <!-- Step Repair New - Primary Section -->
       <CRow md="12" class="mb-3">
         <CCol>
-          <CCard>
-            <CCardBody>
+          <CCard class="border-primary">
+            <CCardBody class="pb-2">
               <CRow>
                 <CCol>
-                  <label style="font-size: medium; font-weight: bold;" class="form-label">Step Repair</label>
+                  <div class="d-flex align-items-center mb-3">
+                    <CIcon icon="cil-star" class="text-primary me-2" />
+                    <label style="font-size: large; font-weight: bold; color: #0d6efd;" class="form-label mb-0">Step Repair New (Primary)</label>
+                    <small class="text-muted ms-2">- Main step repair tracking with detailed timing</small>
+                  </div>
+                  <StepRepairTable
+                    v-model="localSubmit.stepRepairNew"
+                    title="Step Repair New"
+                    :max-items="15"
+                    @validation-change="onStepRepairValidationChange"
+                  />
+                </CCol>
+              </CRow>
+            </CCardBody>
+          </CCard>
+        </CCol>
+      </CRow>
+
+      <!-- Step Repair Old - Hidden unless has data -->
+      <CRow md="12" class="mb-3" v-if="hasLegacyStepRepairData">
+        <CCol>
+          <CCard class="mb-3 border-warning">
+            <CCardBody class="pb-2">
+              <CRow>
+                <CCol>
+                  <div class="d-flex align-items-center mb-3">
+                    <CIcon icon="cil-history" class="text-warning me-2" />
+                    <label style="font-size: medium; font-weight: bold; color: #fd7e14;" class="form-label mb-0">Step Repair (Legacy Data)</label>
+                    <small class="text-muted ms-2">- Legacy format (hidden when empty)</small>
+                  </div>
                   <CTable bordered>
                     <CTableHead>
                       <CTableRow>
                         <CTableHeaderCell style="width: 50px">No</CTableHeaderCell>
                         <CTableHeaderCell>Description</CTableHeaderCell>
-                        <CTableHeaderCell style="width: 120px"
-                          >Actions</CTableHeaderCell
-                        >
+                        <CTableHeaderCell style="width: 120px">Actions</CTableHeaderCell>
                       </CTableRow>
                     </CTableHead>
                     <CTableBody>
@@ -720,11 +758,9 @@
                         <CTableDataCell>
                           <CFormInput
                             type="text"
-                            v-model="item.description"
+                            v-model="item.stepDesc"
                             placeholder="Enter description"
-                            :disabled="
-                              !editingStepRepair || !editingStepRepair[item.id]
-                            "
+                            :disabled="!editingStepRepair || !editingStepRepair[item.id]"
                           />
                         </CTableDataCell>
                         <CTableDataCell>
@@ -735,12 +771,7 @@
                             @click="editStepRepair(index)"
                           >
                             <CIcon
-                              :icon="
-                                editingStepRepair &&
-                                editingStepRepair[localSubmit.stepRepair[index].id] === true
-                                  ? 'cil-paper-plane'
-                                  : 'cil-pencil'
-                              "
+                              :icon="editingStepRepair && editingStepRepair[localSubmit.stepRepair[index].id] === true ? 'cil-paper-plane' : 'cil-pencil'"
                             />
                           </CButton>
                           <CButton
@@ -770,6 +801,16 @@
           </CCard>
         </CCol>
       </CRow>
+      <!-- <CRow md="12" class="mb-3">
+        <CCol>
+                  <StepRepairTable
+                    v-model="localSubmit.stepRepairNew"
+                    title="Step Repair New"
+                    :max-items="15"
+                    @validation-change="onStepRepairValidationChange"
+                  />
+        </CCol>
+      </CRow> -->
       <CRow md="12" class="mb-3">
         <CCol>
           <CCard>
@@ -1285,9 +1326,30 @@
       </CRow>
       <CRow md="12" class="mb-3">
         <CCol>
-          <CCol>
-            <LegendStatus class="mb-4" />
-          </CCol>
+          <!-- Legend Status -->
+          <CRow class="mb-4">
+            <CCol>
+              <div class="d-flex align-items-center justify-content-center gap-4 p-3 bg-light rounded">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="status-circle status-none"></div>
+                  <small class="text-muted">none</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="status-circle status-comment"></div>
+                  <small class="text-muted">comment</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="status-circle status-delay"></div>
+                  <small class="text-muted">delay</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="status-circle status-approved"></div>
+                  <small class="text-muted">approved</small>
+                </div>
+              </div>
+            </CCol>
+          </CRow>
+
           <CCard>
             <CCardBody>
               <CRow>
@@ -1300,10 +1362,14 @@
                     </CCol>
                   </CRow>
                   <CRow class="bg-black text-white fw-bold text-center py-2">
+                    <CCol>TL Check</CCol>
                     <CCol>GL Check</CCol>
                     <CCol>SH Check</CCol>
                   </CRow>
                   <CRow class="text-center py-3">
+                    <CCol>
+                      <span class="status-circle" :class="statusClass(localSubmit?.fiveWhyTlApprove)" />
+                    </CCol>
                     <CCol>
                       <span class="status-circle" :class="statusClass(localSubmit?.fiveWhyLhApprove)" />
                     </CCol>
@@ -1311,7 +1377,6 @@
                       <span class="status-circle" :class="statusClass(localSubmit?.fiveWhyShApprove)" />
                     </CCol>
                   </CRow>
-
 
                   <h5 class="mt-4">Approval Status Countermeasure</h5>
                   <CRow class="text-center mb-3">
@@ -1338,8 +1403,14 @@
                   </CRow>
 
                   <h5 class="mt-4">Approval Status Departement Head</h5>
+                  <CRow class="text-center mb-3">
+                    <CCol>
+                      <CButton size="sm" color="success" @click="onApprove('counter', 'dph')">Approve</CButton>
+                      <CButton size="sm" color="info" class="ms-2" @click="onComment('counter', 'dph')">Comment</CButton>
+                    </CCol>
+                  </CRow>
                   <CRow class="bg-black text-white fw-bold text-center py-2">
-                    <CCol>DPH Check</CCol>
+                    <CCol>Dph Check</CCol>
                   </CRow>
                   <CRow class="justify-content-center text-center py-3 mb-4">
                     <CCol xs="auto">
@@ -1351,7 +1422,6 @@
             </CCardBody>
           </CCard>
         </CCol>
-
       </CRow>
       <CRow md="12" class="mb-3">
         <CCol>
@@ -1428,6 +1498,7 @@ import { cilClock } from '@coreui/icons'
 import { CIcon } from '@coreui/icons-vue'
 import LegendStatus from '@/views/ProblemHistory/components/LegendStatus.vue'
 import AnalysisTreeList from '@/components/AnalysisTreeList.vue'
+import StepRepairTable from '@/components/StepRepairTable.vue'
 import api from '@/apis/CommonAPI'
 
 export default {
@@ -1451,6 +1522,7 @@ export default {
     cilClock,
     LegendStatus,
     AnalysisTreeList,
+    StepRepairTable,
   },
   props: {
     visible: {
@@ -1517,14 +1589,50 @@ export default {
 
     const parseStepRepair = (stepRepair) => {
       if (!stepRepair || typeof stepRepair !== 'string')
-        return [{ id: 1, description: '' }]
+        return [{ id: 1, stepDesc: '', quick6: '', idealTime: 0, actualTime: 0 }]
       const cleaned = stepRepair.trim()
       const lines = cleaned.split(/\r?\n/).filter((line) => line.trim() !== '')
-      if (lines.length === 0) return [{ id: 1, description: '' }]
+      if (lines.length === 0) return [{ id: 1, stepDesc: '', quick6: '', idealTime: 0, actualTime: 0 }]
       return lines.map((line, index) => ({
         id: index + 1,
-        description: line.trim(),
+        stepDesc: line.trim(),
+        quick6: '',
+        idealTime: 0,
+        actualTime: 0,
       }))
+    }
+
+    const parseStepRepairNew = (stepRepairNew) => {
+      console.log('parseStepRepairNew called with:', stepRepairNew)
+      console.log('Type of stepRepairNew:', typeof stepRepairNew)
+      if (!stepRepairNew) {
+        console.log('stepRepairNew is empty, returning []')
+        return []
+      }
+      try {
+        let parsed = stepRepairNew
+        if (typeof stepRepairNew === 'string') {
+          console.log('Parsing stepRepairNew as string')
+          parsed = JSON.parse(stepRepairNew)
+          console.log('Parsed result:', parsed)
+        }
+        if (!Array.isArray(parsed)) {
+          console.log('Parsed result is not an array:', parsed)
+          return []
+        }
+        const result = parsed.map((item, index) => ({
+          id: item.id || index + 1,
+          stepDesc: item.stepDesc || '',
+          quick6: item.quick6 || '',
+          idealTime: item.idealTime || 0,
+          actualTime: item.actualTime || 0,
+        }))
+        console.log('Final parsed stepRepairNew result:', result)
+        return result
+      } catch (error) {
+        console.error('Error parsing stepRepairNew:', error)
+        return []
+      }
     }
 
     const parseTambahAnalysis = (data) => {
@@ -1598,14 +1706,19 @@ export default {
       ...(submitData.value || {}),
       rootcauses5Why: parseFrealProb(submitData.value?.freal_prob),
       stepRepairArray: parseStepRepair(submitData.value?.stepRepair),
+      stepRepairNew: parseStepRepairNew(submitData.value?.fstep_new),
       comments5WhySH: submitData.value?.fiveWhyShFeedback || '',
       comments5WhyLH: submitData.value?.fiveWhyLhFeedback || '',
     })
+
+    console.log('Initial localSubmit setup:', JSON.stringify(localSubmit.value, null, 2))
+    console.log('Initial stepRepairNew from setup:', localSubmit.value.stepRepairNew)
 
     const validatedCustom01 = ref(false)
     const isSaving = ref(false)
     const editingRootcauses = ref({})
     const editingStepRepair = ref({})
+
 
     const initializeEditingRootcauses = (rootcausesArray) => {
       const editingState = {}
@@ -1672,11 +1785,15 @@ export default {
       console.log('Initializing editingStepRepair with:', stepRepairArray)
       const editingState = {}
       stepRepairArray.forEach((item) => {
-        editingState[item.id] = item.description.trim() === '' ? true : false
+        // Add null/undefined check for item.stepDesc before calling trim()
+        const stepDesc = item.stepDesc || ''
+        editingState[item.id] = stepDesc.trim() === '' ? true : false
       })
       console.log('Editing state for step repair:', editingState)
       editingStepRepair.value = editingState
     }
+
+
 
     watch(submitData, (newVal) => {
       let rootcausesArray = []
@@ -1727,11 +1844,11 @@ export default {
       if (Array.isArray(newVal?.stepRepair) && newVal.stepRepair.length > 0) {
         stepRepairArray = newVal.stepRepair.map((item, index) => {
           if (typeof item === 'string') {
-            return { id: index + 1, description: item }
+            return { id: index + 1, stepDesc: item, quick6: '', idealTime: 0, actualTime: 0 }
           } else if (item && typeof item.description === 'string') {
-            return { id: item.id || index + 1, description: item.description }
+            return { id: item.id || index + 1, stepDesc: item.description, quick6: '', idealTime: 0, actualTime: 0 }
           } else {
-            return { id: index + 1, description: '' }
+            return { id: index + 1, stepDesc: '', quick6: '', idealTime: 0, actualTime: 0 }
           }
         })
         console.log('stepRepair from array:', stepRepairArray)
@@ -1741,14 +1858,17 @@ export default {
           if (Array.isArray(parsed)) {
             stepRepairArray = parsed.map((item, index) => {
               if (typeof item === 'string') {
-                return { id: index + 1, description: item }
+                return { id: index + 1, stepDesc: item, quick6: '', idealTime: 0, actualTime: 0 }
               } else if (item && typeof item.description === 'string') {
                 return {
                   id: item.id || index + 1,
-                  description: item.description,
+                  stepDesc: item.description,
+                  quick6: '',
+                  idealTime: 0,
+                  actualTime: 0,
                 }
               } else {
-                return { id: index + 1, description: '' }
+                return { id: index + 1, stepDesc: '', quick6: '', idealTime: 0, actualTime: 0 }
               }
             })
             console.log('Parsed stepRepair from JSON:', stepRepairArray)
@@ -1764,26 +1884,31 @@ export default {
         stepRepairArray = parseStepRepair(newVal.fstep_repair)
         console.log('Parsed stepRepair from fstep_repair:', stepRepairArray)
       } else {
-        stepRepairArray = [{ id: 1, description: '' }]
+        stepRepairArray = [{ id: 1, stepDesc: '', quick6: '', idealTime: 0, actualTime: 0 }]
         console.log('Default stepRepair array:', stepRepairArray)
       }
-      localSubmit.value = {
-        ...(newVal || {}),
-        rootcauses5Why: rootcausesArray,
-        stepRepair: stepRepairArray,
-        fiveWhyLhApprove: newVal.fiveWhyLhApprove,
-        fiveWhyShApprove: newVal.fiveWhyShApprove,
-        fiveWhyLhFeedback: newVal.fiveWhyLhFeedback,
-        fiveWhyShFeedback: newVal.fiveWhyShFeedback,
-        cmLhApprove: newVal.cmLhApprove,
-        cmShApprove: newVal.cmShApprove,
-        cmTlApprove: newVal.cmTlApprove,
-        cmDhApprove: newVal.cmDhApprove,
-        cmLhFeedback: newVal.cmLhFeedback,
-        cmShFeedback: newVal.cmShFeedback,
-        cmTlFeedback: newVal.cmTlFeedback,
-        cmDhFeedback: newVal.cmDhFeedback,
-      }
+
+      const stepRepairNewArray = parseStepRepairNew(newVal?.stepRepairNew)
+      console.log('stepRepairNewArray result:', stepRepairNewArray)
+      localSubmit.value.stepRepairNew = stepRepairNewArray
+
+      Object.assign(localSubmit.value, newVal || {});
+      localSubmit.value.rootcauses5Why = rootcausesArray;
+      localSubmit.value.stepRepair = stepRepairArray;
+      localSubmit.value.stepRepairNew = stepRepairNewArray;
+      console.log('Final localSubmit.stepRepairNew:', localSubmit.value.stepRepairNew)
+      localSubmit.value.fiveWhyLhApprove = newVal.fiveWhyLhApprove;
+      localSubmit.value.fiveWhyShApprove = newVal.fiveWhyShApprove;
+      localSubmit.value.fiveWhyLhFeedback = newVal.fiveWhyLhFeedback;
+      localSubmit.value.fiveWhyShFeedback = newVal.fiveWhyShFeedback;
+      localSubmit.value.cmLhApprove = newVal.cmLhApprove;
+      localSubmit.value.cmShApprove = newVal.cmShApprove;
+      localSubmit.value.cmTlApprove = newVal.cmTlApprove;
+      localSubmit.value.cmDhApprove = newVal.cmDhApprove;
+      localSubmit.value.cmLhFeedback = newVal.cmLhFeedback;
+      localSubmit.value.cmShFeedback = newVal.cmShFeedback;
+      localSubmit.value.cmTlFeedback = newVal.cmTlFeedback;
+      localSubmit.value.cmDhFeedback = newVal.cmDhFeedback;
 
       console.log(
         'Updated localSubmit:',
@@ -1857,11 +1982,11 @@ export default {
 
         if (localSubmit.value.avCategory === '1') {
           avCategories = 'MESIN'
-        } else if (avCategory === '2') {
+        } else if (localSubmit.value.avCategory === '2') {
           avCategories = 'DIES'
-        } else if (avCategory === '3') {
+        } else if (localSubmit.value.avCategory === '3') {
           avCategories = 'TOOL'
-        } else if (avCategory === '4') {
+        } else if (localSubmit.value.avCategory === '4') {
           avCategories = 'COOLANT'
         }
 
@@ -1950,7 +2075,8 @@ export default {
           problemCategory: localSubmit.value.problemCategory ?? '',
           itemTemporaryAction: localSubmit.value.itemTemporaryAction ?? '',
           rootcauses5Why: localSubmit.value.rootcauses5Why ?? [],
-          stepRepair: localSubmit.value.stepRepair ?? [],
+          ...( (localSubmit.value.stepRepair ?? []).filter(item => item.stepDesc && item.stepDesc.trim().length > 0).length > 0 && { stepRepair: (localSubmit.value.stepRepair ?? []).filter(item => item.stepDesc && item.stepDesc.trim().length > 0) } ),
+          stepRepairNew: localSubmit.value.stepRepairNew ?? [],
           partChange: localSubmit.value.partChange ?? '',
           countermeasureKenapaTerjadi:
             localSubmit.value.countermeasureKenapaTerjadiList ?? [],
@@ -2456,6 +2582,12 @@ export default {
       }
     }
 
+
+
+
+
+
+
     const submitSparepart = () => {
       if (typeof sparepartForm.value._editIdx === 'number') {
         sparepartList.value[sparepartForm.value._editIdx] = { ...sparepartForm.value }
@@ -2486,17 +2618,65 @@ export default {
     }
 
     const statusClass = (status) => {
-      if (status === 1 || status === '1') return 'status-approved'
-      if (status === 0 || status === '0') return 'status-rejected'
+      if (status === 1 || status === '1' || status === 'approved') return 'status-approved'
+      if (status === 0 || status === '0' || status === 'rejected') return 'status-rejected'
+      if (status === 'comment') return 'status-comment'
+      if (status === 'delay') return 'status-delay'
+      if (status === 'none' || status === null || status === undefined) return 'status-none'
       return 'status-pending'
     }
 
     const onApprove = (section, role) => {
       console.log('Approve', section, role)
+      // Add logic to handle approval based on section and role
+      if (section === '5why') {
+        if (role === 'tl') {
+          localSubmit.value.fiveWhyTlApprove = 'approved'
+        } else if (role === 'gl') {
+          localSubmit.value.fiveWhyLhApprove = 'approved'
+        } else if (role === 'sh') {
+          localSubmit.value.fiveWhyShApprove = 'approved'
+        }
+      } else if (section === 'counter') {
+        if (role === 'tl') {
+          localSubmit.value.cmTlApprove = 'approved'
+        } else if (role === 'gl') {
+          localSubmit.value.cmLhApprove = 'approved'
+        } else if (role === 'sh') {
+          localSubmit.value.cmShApprove = 'approved'
+        } else if (role === 'dph') {
+          localSubmit.value.cmDhApprove = 'approved'
+        }
+      }
     }
 
     const onComment = (section, role) => {
       console.log('Comment', section, role)
+      // Add logic to handle comment based on section and role
+      if (section === '5why') {
+        if (role === 'tl') {
+          localSubmit.value.fiveWhyTlApprove = 'comment'
+        } else if (role === 'gl') {
+          localSubmit.value.fiveWhyLhApprove = 'comment'
+        } else if (role === 'sh') {
+          localSubmit.value.fiveWhyShApprove = 'comment'
+        }
+      } else if (section === 'counter') {
+        if (role === 'tl') {
+          localSubmit.value.cmTlApprove = 'comment'
+        } else if (role === 'gl') {
+          localSubmit.value.cmLhApprove = 'comment'
+        } else if (role === 'sh') {
+          localSubmit.value.cmShApprove = 'comment'
+        } else if (role === 'dph') {
+          localSubmit.value.cmDhApprove = 'comment'
+        }
+      }
+    }
+
+    const onStepRepairValidationChange = (validation) => {
+      console.log('Step Repair validation changed:', validation)
+      // Handle validation state if needed
     }
 
     return {
@@ -2553,46 +2733,136 @@ export default {
       statusClass,
       onApprove,
       onComment,
+      onStepRepairValidationChange,
     }
   },
   computed: {
     displayImg_problem() {
-      console.log('displayImg_problem called, localSubmit:', this.localSubmit)
+      if (this.imagePreviews.whyImage) {
+        return this.imagePreviews.whyImage
+      }
       if (this.localSubmit?.whyImage) {
-        console.log('displayImg_problem whyImage:', this.localSubmit.whyImage)
-        return `/api/smartandon/image?path=${this.localSubmit.whyImage}`
+        return `${process.env.VUE_APP_API_URL}/smartandon/image?path=${this.localSubmit.whyImage}`
       }
       return ''
     },
     display_attachmentImg() {
+      if (this.imagePreviews.attachmentMeeting) {
+        return this.imagePreviews.attachmentMeeting
+      }
       if (this.localSubmit?.attachmentMeeting) {
-        return `/api/smartandon/image?path=${this.localSubmit.attachmentMeeting}`
+        return `${process.env.VUE_APP_API_URL}/smartandon/image?path=${this.localSubmit.attachmentMeeting}`
       }
       return ''
     },
     displayWhyLamaImage() {
+      if (this.imagePreviews.whyLamaImage) {
+        return this.imagePreviews.whyLamaImage
+      }
       if (this.localSubmit?.whyLamaImage) {
-        return `/api/smartandon/image?path=${this.localSubmit.whyLamaImage}`
+        return `${process.env.VUE_APP_API_URL}/smartandon/image?path=${this.localSubmit.whyLamaImage}`
       }
       return ''
     },
     displayUploadImgImage() {
+      if (this.imagePreviews.uploadImage) {
+        return this.imagePreviews.uploadImage
+      }
       if (this.localSubmit?.uploadImage) {
-        return `/api/smartandon/image?path=${this.localSubmit.uploadImage}`
+        return `${process.env.VUE_APP_API_URL}/smartandon/image?path=${this.localSubmit.uploadImage}`
       }
       return ''
     },
     displayActualImage() {
+      if (this.imagePreviews.actualImage) {
+        return this.imagePreviews.actualImage
+      }
       if (this.localSubmit?.actualImage) {
-        return `/api/smartandon/image?path=${this.localSubmit.actualImage}`
+        return `${process.env.VUE_APP_API_URL}/smartandon/image?path=${this.localSubmit.actualImage}`
       }
       return ''
     },
     displayStandardImage() {
+      if (this.imagePreviews.standartImage) {
+        return this.imagePreviews.standartImage
+      }
       if (this.localSubmit?.standartImage) {
-        return `/api/smartandon/image?path=${this.localSubmit.standartImage}`
+        return `${process.env.VUE_APP_API_URL}/smartandon/image?path=${this.localSubmit.standartImage}`
       }
       return ''
+    },
+    hasLegacyStepRepairData() {
+      const stepRepair = this.localSubmit?.stepRepair
+
+      // Handle empty string, null, undefined
+      if (!stepRepair) {
+        return false
+      }
+
+      // Handle empty string specifically
+      if (stepRepair === '') {
+        return false
+      }
+
+      // Handle empty array
+      if (Array.isArray(stepRepair) && stepRepair.length === 0) {
+        return false
+      }
+
+      // Handle array with items - check if any item has meaningful data
+      if (Array.isArray(stepRepair) && stepRepair.length > 0) {
+        // Check if any item has actual content (not just empty strings)
+        const hasMeaningfulData = stepRepair.some(item => {
+          if (!item || typeof item !== 'object') return false
+
+          // Check if stepDesc has content (main field for step repair)
+          const stepDesc = item.stepDesc || item.description || ''
+          if (typeof stepDesc === 'string' && stepDesc.trim() !== '') {
+            return true
+          }
+
+          // Check other fields that might indicate real data
+          const hasOtherData = item.actualTime > 0 ||
+                              item.idealTime > 0 ||
+                              (item.quick6 && item.quick6.trim() !== '')
+
+          return hasOtherData
+        })
+
+        return hasMeaningfulData
+      }
+
+      // Handle string data that might contain actual step repair data
+      if (typeof stepRepair === 'string' && stepRepair.trim() !== '') {
+        try {
+          const parsed = JSON.parse(stepRepair)
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            // Apply the same meaningful data check to parsed array
+            const hasMeaningfulData = parsed.some(item => {
+              if (!item || typeof item !== 'object') return false
+
+              const stepDesc = item.stepDesc || item.description || ''
+              if (typeof stepDesc === 'string' && stepDesc.trim() !== '') {
+                return true
+              }
+
+              const hasOtherData = item.actualTime > 0 ||
+                                  item.idealTime > 0 ||
+                                  (item.quick6 && item.quick6.trim() !== '')
+
+              return hasOtherData
+            })
+
+            return hasMeaningfulData
+          }
+          return false
+        } catch {
+          // If it's a non-empty string that's not valid JSON, consider it as having data
+          return true
+        }
+      }
+
+      return false
     },
   },
   data() {
@@ -2602,6 +2872,14 @@ export default {
       showFullSizeImageUpload: false,
       showFullSizeImageStandart: false,
       showFullSizeImageActual: false,
+      imagePreviews: {
+        whyImage: null,
+        whyLamaImage: null,
+        uploadImage: null,
+        standartImage: null,
+        actualImage: null,
+        attachmentMeeting: null,
+      },
     }
   },
   methods: {
@@ -2609,8 +2887,16 @@ export default {
       const file = event.target.files[0]
       if (file) {
         this.localSubmit[field] = file
+
+        // Create a preview URL for the uploaded file and update imagePreviews
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          this.imagePreviews[field] = e.target.result
+        }
+        reader.readAsDataURL(file)
       } else {
         this.localSubmit[field] = null
+        this.imagePreviews[field] = null
       }
     },
     downloadLastReportFile() {
@@ -2619,10 +2905,9 @@ export default {
         this.localSubmit.fidProblem &&
         this.localSubmit.problems
       ) {
-        let url = `${window.location.origin
-          }/api/smartandon/download-report?fid=${encodeURIComponent(
-            this.localSubmit.fidProblem,
-          )}&problem=${encodeURIComponent(this.localSubmit.problems)}`
+        let url = `${process.env.VUE_APP_API_URL}/smartandon/download-report?fid=${encodeURIComponent(
+          this.localSubmit.fidProblem,
+        )}&problem=${encodeURIComponent(this.localSubmit.problems)}`
         console.log('Download URL:', url)
         const link = document.createElement('a')
         link.href = url
@@ -2642,7 +2927,7 @@ export default {
     },
     downloadTemplateFile() {
       if (this.localSubmit.fidProblem) {
-        const url = `api/smartandon/download-template?fid=${encodeURIComponent(
+        const url = `${process.env.VUE_APP_API_URL}/smartandon/download-template?fid=${encodeURIComponent(
           this.localSubmit.fidProblem,
         )}`
         window.open(url, '_blank')
@@ -2713,6 +2998,21 @@ export default {
 .status-pending {
   background-color: white;
   border-color: #ccc;
+}
+
+.status-none {
+  background-color: white;
+  border-color: #ccc;
+}
+
+.status-comment {
+  background-color: #f9ca24;
+  border-color: #f9ca24;
+}
+
+.status-delay {
+  background-color: #e55353;
+  border-color: #e55353;
 }
 
 .vue-treeselect__menu {
