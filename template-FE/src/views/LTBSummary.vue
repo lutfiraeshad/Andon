@@ -1,105 +1,122 @@
 <template>
-  <CContainer fluid class="mt-4 mb-4">
-    <CRow>
-      <CCol>
-        <h3>LTB Report Status</h3>
-        <p>Problem (≥ 120 min, ASSY LINE ≥ 15 min)</p>
-      </CCol>
-    </CRow>
+  <CRow>
+    <CCol>
+      <h3>LTB Report Status</h3>
+      <p>Problem (≥ 120 min, ASSY LINE ≥ 15 min)</p>
+    </CCol>
+  </CRow>
 
-    <CCard class="mt-3 custom-card">
-      <CCardBody class="d-flex justify-content-between align-items-center custom-card p-2">
-        <CNav variant="tabs">
-          <CNavItem>
-            <CNavLink :active="currentTab === 0" @click="selectTab(0)">
-              Table Summary
-            </CNavLink>
-          </CNavItem>
-          <CNavItem>
-            <CNavLink :active="currentTab === 1" @click="selectTab(1)">
-              Graph Summary
-            </CNavLink>
-          </CNavItem>
-        </CNav>
-        <CFormSelect v-if="showYearSelect" v-model="selectedYear" class="w-auto">
-          <option v-for="year in yearOptions" :key="year" :value="year">
-            {{ year }}
-          </option>
-        </CFormSelect>
-      </CCardBody>
-    </CCard>
+  <CCard class="mb-3 custom-card">
+    <CCardBody class="d-flex justify-content-between align-items-center custom-card p-2">
+      <CNav variant="tabs">
+        <CNavItem>
+          <CNavLink :active="currentTab === 0" @click="selectTab(0)">
+            Table Summary
+          </CNavLink>
+        </CNavItem>
+        <CNavItem>
+          <CNavLink :active="currentTab === 1" @click="selectTab(1)">
+            Graph Summary
+          </CNavLink>
+        </CNavItem>
+      </CNav>
+      <CFormSelect v-if="showYearSelect" v-model="selectedYear" class="w-auto">
+        <option v-for="year in yearOptions" :key="year" :value="year">
+          {{ year }}
+        </option>
+      </CFormSelect>
+    </CCardBody>
+  </CCard>
 
-    <CCard class="mt-3 custom-card">
-      <CCardBody>
-        <CRow v-show="currentTab === 0">
-          <CCol>
-            <LegendStatus class="mb-4" />
+  <CCard class="mb-3 custom-card">
+    <CCardBody>
+      <CRow v-show="currentTab === 0">
+        <CCol>
+          <LegendStatus class="mb-4" />
 
-            <CRow class="mb-3 align-items-center">
-              <CCol class="d-flex align-items-center" style="gap: 0.5rem;">
-                <CCol class="flex-grow-1">
-                  <CInputGroup>
-                    <CInputGroupText id="search-icon">
-                      <Search size="16" />
-                    </CInputGroupText>
-                    <CFormInput v-model="searchKeyword" placeholder="Search machine or problem" />
-                  </CInputGroup>
-                </CCol>
-                <CFormSelect v-model="selectedFilter" style="width: 100px;">
-                  <option value="">All</option>
-                  <option value="LTR">LTR</option>
-                  <option value="SLTR">SLTR</option>
-                </CFormSelect>
+          <CRow class="mb-3 align-items-center">
+            <CCol class="d-flex align-items-center" style="gap: 0.5rem;">
+              <CCol class="flex-grow-1">
+                <CInputGroup>
+                  <CInputGroupText id="search-icon">
+                    <Search size="16" />
+                  </CInputGroupText>
+                  <CFormInput v-model="searchKeyword" placeholder="Search machine or problem" />
+                </CInputGroup>
               </CCol>
-            </CRow>
-
-            <CCol class="tableFixHead">
-              <CTable bordered hover class="text-center w-100">
-                <CTableHead>
-                  <CTableRow>
-                    <CTableHeaderCell style="width: 30px;">No</CTableHeaderCell>
-                    <CTableHeaderCell style="width: 120px;">Date</CTableHeaderCell>
-                    <CTableHeaderCell style="width: 80px;">Machine</CTableHeaderCell>
-                    <CTableHeaderCell style="width: 300px;">Problem Description</CTableHeaderCell>
-                    <CTableHeaderCell style="width: 40px;">Duration</CTableHeaderCell>
-                    <CTableHeaderCell style="width: 40px;">TL Check</CTableHeaderCell>
-                    <CTableHeaderCell style="width: 40px;">GL Check</CTableHeaderCell>
-                    <CTableHeaderCell style="width: 40px;">SH Check</CTableHeaderCell>
-                    <CTableHeaderCell style="width: 40px;">Mgr Check</CTableHeaderCell>
-                  </CTableRow>
-                </CTableHead>
-                <CTableBody>
-                  <CTableRow v-for="(item, index) in filteredProblems" :key="item.fid || index">
-                    <CTableDataCell>{{ index + 1 }}</CTableDataCell>
-                    <CTableDataCell>{{ formatDate(item.fstart_time) }}</CTableDataCell>
-                    <CTableDataCell>{{ item.fmc_name }}</CTableDataCell>
-                    <CTableDataCell class="text-left">{{ item.ferror_name }}</CTableDataCell>
-                    <CTableDataCell>{{ item.fdur }} min</CTableDataCell>
-                    <CTableDataCell><span :class="['indicator', item.tlCheck]" /></CTableDataCell>
-                    <CTableDataCell><span :class="['indicator', item.lhCheck]" /></CTableDataCell>
-                    <CTableDataCell><span :class="['indicator', item.shCheck]" /></CTableDataCell>
-                    <CTableDataCell><span :class="['indicator', item.dhCheck]" /></CTableDataCell>
-                  </CTableRow>
-                </CTableBody>
-              </CTable>
+              <CFormSelect v-model="selectedFilter" style="width: 100px;">
+                <option value="">All</option>
+                <option value="LTR">LTR</option>
+                <option value="SLTR">SLTR</option>
+              </CFormSelect>
             </CCol>
+          </CRow>
 
-            <CRow v-if="isLoading" class="text-center mt-3">
-              <CCol>
-                <CSpinner /> Loading...
-              </CCol>
-            </CRow>
+          <CCol class="tableFixHead">
+            <CTable bordered hover class="text-center w-100">
+              <CTableHead>
+                <CTableRow>
+                  <CTableHeaderCell>No</CTableHeaderCell>
+                  <CTableHeaderCell>Date</CTableHeaderCell>
+                  <CTableHeaderCell>Machine</CTableHeaderCell>
+                  <CTableHeaderCell>Problem Description</CTableHeaderCell>
+                  <CTableHeaderCell>Duration</CTableHeaderCell>
+                  <CTableHeaderCell>TL Check</CTableHeaderCell>
+                  <CTableHeaderCell>GL Check</CTableHeaderCell>
+                  <CTableHeaderCell>SH Check</CTableHeaderCell>
+                  <CTableHeaderCell>Mgr Check</CTableHeaderCell>
+                </CTableRow>
+              </CTableHead>
+              <CTableBody>
+                <CTableRow v-for="(item, index) in filteredProblems" :key="item.fid || index">
+                  <CTableDataCell>{{ index + 1 }}</CTableDataCell>
+                  <CTableDataCell>{{ formatDate(item.fstart_time) }}</CTableDataCell>
+                  <CTableDataCell>{{ item.fmc_name }}</CTableDataCell>
+                  <CTableDataCell class="text-left">{{ item.ferror_name }}</CTableDataCell>
+                  <CTableDataCell>{{ item.fdur }} min</CTableDataCell>
+                  <CTableDataCell><span :class="['indicator', item.tlCheck]" /></CTableDataCell>
+                  <CTableDataCell><span :class="['indicator', item.lhCheck]" /></CTableDataCell>
+                  <CTableDataCell><span :class="['indicator', item.shCheck]" /></CTableDataCell>
+                  <CTableDataCell><span :class="['indicator', item.dhCheck]" /></CTableDataCell>
+                </CTableRow>
+              </CTableBody>
+            </CTable>
           </CCol>
-        </CRow>
 
-        <CRow v-show="currentTab === 1">
-          <CCol>
-            <BarChart :data="yearlyGraphData" :options="chartOptions" />
-          </CCol>
-        </CRow>
-      </CCardBody>
-    </CCard>
-  </CContainer>
+          <CRow v-if="isLoading" class="text-center mt-3">
+            <CCol>
+              <CSpinner /> Loading...
+            </CCol>
+          </CRow>
+        </CCol>
+      </CRow>
+
+      <CRow v-show="currentTab === 1">
+        <CCol>
+          <div style="border-radius: 9px; height: 100%; box-shadow: 5px 5px 5px rgba(0,0,0,0.2); background-color: transparent;">
+            <CCardBody>
+              <CRow class="mb-3">
+                <CCol>
+                  <CCardTitle style="font-size: medium; height: 35px; color: black;">LTB Summary Chart</CCardTitle>
+                </CCol>
+              </CRow>
+              <CRow>
+                <CCol>
+                  <ApexCharts
+                    :key="selectedYear + '_chart'"
+                    :options="chartOptions"
+                    :series="chartSeries"
+                    type="bar"
+                    height="350"
+                  />
+                </CCol>
+              </CRow>
+            </CCardBody>
+          </div>
+        </CCol>
+      </CRow>
+    </CCardBody>
+  </CCard>
 </template>
 
 <script>
@@ -128,7 +145,7 @@ import {
 import { Search } from 'lucide-vue-next'
 import LegendStatus from '@/components/LTBSummary/LegendStatus.vue'
 import api from '@/apis/CommonAPI'
-import BarChart from '@/components/BarChart.vue'
+import ApexCharts from 'vue3-apexcharts'
 
 const LINE_MAP = {
   hpdc: 'casting',
@@ -160,7 +177,7 @@ export default {
     CTableHeaderCell,
     CTableDataCell,
     LegendStatus,
-    BarChart,
+    ApexCharts,
     Search,
   },
   data() {
@@ -176,23 +193,58 @@ export default {
         datasets: []
       },
       chartOptions: {
-        responsive: true,
-        scales: {
-          y: {
-            beginAtZero: true,
-            title: {
-              display: true,
-              text: 'LTB Total'
-            }
+        chart: {
+          type: 'bar',
+          height: 350,
+          toolbar: {
+            show: true
+          }
+        },
+        plotOptions: {
+          bar: {
+            borderRadius: 4,
+            horizontal: false,
+            columnWidth: '55%',
+            endingShape: 'rounded'
+          }
+        },
+        dataLabels: {
+          enabled: true,
+          enabledOnSeries: [0]
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent']
+        },
+        xaxis: {
+          categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          title: {
+            text: 'Month'
+          }
+        },
+        yaxis: {
+          title: {
+            text: 'LTB Total'
           },
-          x: {
-            title: {
-              display: true,
-              text: 'Month'
-            }
+          min: 0
+        },
+        fill: {
+          opacity: 1
+        },
+        colors: ['#007bff'],
+        title: {
+          align: 'left',
+          style: {
+            fontSize: '16px',
+            color: '#666'
           }
         }
-      }
+      },
+      chartSeries: [{
+        name: 'LTB Total',
+        data: []
+      }]
     }
   },
   computed: {
@@ -267,11 +319,12 @@ export default {
           monthlyCounts[month] += 1
         }
       })
-      const monthLabels = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+      const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
       const monthlyData = monthLabels.map((_, index) => monthlyCounts[index] || 0)
+
       return {
         labels: monthLabels,
-        datasets: [{ label: 'LTB Total in ' + this.selectedYear, backgroundColor: '#5954f7', data: monthlyData }]
+        datasets: [{ label: 'LTB Total in ' + this.selectedYear, backgroundColor: '#007bff', data: monthlyData }]
       }
     }
   },
@@ -281,7 +334,9 @@ export default {
     },
     formatDate(dateTime) {
       const date = new Date(dateTime)
-      return date.toLocaleString()
+      if (isNaN(date)) return dateTime
+      // Format to show only year, month, day
+      return date.toLocaleDateString('en-CA') // Format: YYYY-MM-DD
     },
     getClass(approveState, feedback) {
       if (approveState === 1) {
@@ -324,7 +379,7 @@ export default {
         counts[key] += 1
       })
       const sortedKeys = Object.keys(counts).sort()
-      return { labels: sortedKeys, datasets: [{ label: 'Total LTB', backgroundColor: '#5954f7', data: sortedKeys.map(key => counts[key]) }] }
+      return { labels: sortedKeys, datasets: [{ label: 'Total LTB', backgroundColor: '#007bff', data: sortedKeys.map(key => counts[key]) }] }
     },
     async fetchData() {
       this.isLoading = true
@@ -336,21 +391,63 @@ export default {
         let raw = response.data.data.delayProblems
         raw = Array.isArray(raw[0]) ? raw[0] : raw
         console.log('▶️ RAW SAMPLE:', raw[0])
+        console.log('📋 Total problems loaded:', raw.length)
+        console.log('📅 Available years:', this.yearOptions)
+
         this.problems = this.prepareProblems(raw)
         this.graphData = this.prepareGraphData(this.problems)
+
+        console.log('✅ Problems processed:', this.problems.length)
+        console.log('📊 Graph data prepared:', this.graphData)
+
         if (this.yearOptions.length > 0) {
           this.selectedYear = this.yearOptions[0]
+          console.log('🎯 Selected year set to:', this.selectedYear)
         }
+        // Initialize chart series with empty data
+        this.updateChartSeries()
       } catch (error) {
         console.error(error)
       } finally {
         this.isLoading = false
       }
+    },
+    updateChartSeries() {
+      if (!this.selectedYear) {
+        this.chartSeries[0].data = new Array(12).fill(0)
+        return
+      }
+
+      const monthlyCounts = {}
+      this.problems.forEach(item => {
+        const date = new Date(item.fstart_time)
+        const year = date.getFullYear()
+        const month = date.getMonth()
+        if (year === Number(this.selectedYear)) {
+          if (!monthlyCounts[month]) {
+            monthlyCounts[month] = 0
+          }
+          monthlyCounts[month] += 1
+        }
+      })
+
+      const monthlyData = Array.from({ length: 12 }, (_, index) => monthlyCounts[index] || 0)
+      this.chartSeries[0].data = monthlyData
+
+      console.log('📊 Chart series updated:', {
+        selectedYear: this.selectedYear,
+        monthlyData: monthlyData,
+        chartSeries: this.chartSeries[0].data
+      })
     }
   },
   watch: {
     selectedFilter(newValue) {
       console.log('Selected Filter changed to:', newValue)
+    },
+    selectedYear() {
+      console.log('Selected year changed to:', this.selectedYear)
+      this.updateChartSeries()
     }
   },
   mounted() {

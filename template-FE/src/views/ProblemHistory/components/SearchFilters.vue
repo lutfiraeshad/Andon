@@ -6,8 +6,8 @@
         <CCardHeader style="font-weight: bold; font-size: medium;">Search</CCardHeader>
         <CCardBody>
           <CRow>
-            <CCol>
-              <CFormLabel for="startDate">Start</CFormLabel>
+            <CCol md="3" class="mb-3">
+              <CFormLabel for="startDate" style="font-weight: bold;">Start</CFormLabel>
               <CInputGroup>
                 <CInputGroupText id="basic-addon1">
                   <Clock size="16" />
@@ -23,8 +23,8 @@
               </CInputGroup>
             </CCol>
 
-            <CCol>
-              <CFormLabel for="finishDate">Finish</CFormLabel>
+            <CCol md="3" class="mb-3">
+              <CFormLabel for="finishDate" style="font-weight: bold;">Finish</CFormLabel>
               <CInputGroup>
                 <CInputGroupText id="basic-addon2">
                   <Clock size="16" />
@@ -40,9 +40,9 @@
               </CInputGroup>
             </CCol>
 
-            <CCol>
+            <CCol md="3" class="mb-3">
               <CCol class="md-6">
-                <label for="lineSelect" class="form-label">Line</label>
+              <label for="lineSelect" class="form-label" style="font-weight: bold;">Line</label>
               <Treeselect
                 id="lineSelect"
                 :model-value="selectedLine"
@@ -61,10 +61,8 @@
               </CCol>
             </CCol>
 
-            <CCol>
-              <label for="selectedMachineName" class="form-label"
-                >Machine Name</label
-              >
+            <CCol md="3" class="mb-3">
+              <label for="selectedMachineName" class="form-label" style="font-weight: bold;">Machine Name</label>
               <Treeselect
                 id="selectedMachineName"
                 :model-value="selectedMachineName"
@@ -83,7 +81,7 @@
           </CRow>
 
           <CRow class="mb-3">
-            <CFormLabel for="basic-url">Problem</CFormLabel>
+            <CFormLabel for="basic-url" style="font-weight: bold;">Problem</CFormLabel>
             <CInputGroup>
               <CInputGroupText id="basic-addon3">Problem</CInputGroupText>
               <CFormInput
@@ -100,8 +98,8 @@
 
           <hr />
 
-          <CRow class="mb-3">
-            <CCol sm="2">
+          <CRow>
+            <CCol sm="2" class="mb-3">
               <CButton
                 :disabled="loading"
                 style="width: 100%"
@@ -112,7 +110,7 @@
                 Reset
               </CButton>
             </CCol>
-            <CCol sm="10">
+            <CCol sm="10" class="mb-3">
               <CButton
                 :disabled="loading"
                 style="width: 100%"
