@@ -49,8 +49,13 @@ app.use(cors({ exposedHeaders: ['Content-Disposition'] }));
 app.options('*', cors());
 
 // Serve static files from reports/uploads directory
-
 app.use('/reports/uploads', express.static(path.join(__dirname, '../reports/uploads')));
+
+// Serve static files from uploads directory
+app.use('/uploads/ky', express.static(path.join(__dirname, '../uploads/ky')));
+
+// Static folder configuration for files uploaded by Multer (imageUpload.js)
+app.use('/public/uploads', express.static(path.join(__dirname, '../public/uploads')));
 
 // jwt authentication
 app.use(passport.initialize());

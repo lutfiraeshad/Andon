@@ -11,7 +11,7 @@ module.exports = (sequelize, DataTypes) => {
       ilustration: DataTypes.STRING,
     },
     {
-      tableName: 'tb_ky',
+      tableName: 'tb_m_kymachine',
       timestamps: false,
     }
   );

@@ -48,21 +48,28 @@ exports.getMachines = async (req, res, next) => {
 };
 
 exports.getKYMachineData = async (req, res, next) => {
+  let querySQL = '';
   try {
     const { fline } = req.query;
 
-    const [rows] = await sequelize.query(
-      `
+    querySQL = `
       SELECT m.fid AS machine_id, m.fline AS line_nm, m.fmc_name AS machine_nm,
              k.id, k.details, k.created_by, k.created_dt, k.stop6_category, k.ilustration
       FROM tb_mc m
-      LEFT JOIN tb_ky k ON k.machine_id = m.fid
+      LEFT JOIN tb_m_kymachine k ON k.machine_id = m.fid  /* <-- PERUBAHAN UTAMA DI SINI */
       WHERE (m.is_deleted = 0 OR m.is_deleted IS NULL)
-      ${fline && fline !== '-1' ? `AND UPPER(m.fline) = UPPER(:fline)` : ''}
-      ORDER BY m.fid, k.created_dt DESC
-    `,
-      { replacements: { fline } }
-    );
+    `;
+
+    const replacements = {};
+
+    if (fline && fline !== '-1' && fline !== '') {
+      querySQL += ` AND UPPER(m.fline) = UPPER(:fline)`;
+      replacements.fline = fline;
+    }
+
+    querySQL += ` ORDER BY m.fid, k.created_dt DESC`;
+
+    const [rows] = await sequelize.query(querySQL, { replacements });
 
     const grouped = {};
     for (const row of rows) {
@@ -97,6 +104,8 @@ exports.getKYMachineData = async (req, res, next) => {
       data: [result],
     });
   } catch (error) {
+    console.error('SQL EXECUTION ERROR:', error.message);
+    console.error('QUERY YANG DIGUNAKAN:', querySQL);
     logger.error(error);
     next(error);
   }
@@ -122,11 +131,11 @@ exports.getColorDash = async (req, res, next) => {
 exports.addKY = async (req, res, next) => {
   try {
     const { machine_id, details, created_by, stop6_category } = req.body;
-    const ilustration = req.file ? req.file.path : null;
+    const ilustration = req.file ? req.file.filename : '';
 
     await sequelize.query(
       `
-      INSERT INTO tb_ky (machine_id, details, created_by, created_dt, stop6_category, ilustration)
+      INSERT INTO tb_m_kymachine (machine_id, details, created_by, created_dt, stop6_category, ilustration)
       VALUES (:machine_id, :details, :created_by, NOW(), :stop6_category, :ilustration)
     `,
       { replacements: { machine_id, details, created_by, stop6_category, ilustration } }
@@ -141,11 +150,11 @@ exports.addKY = async (req, res, next) => {
 exports.editKY = async (req, res, next) => {
   try {
     const { id, details, stop6_category } = req.body;
-    const ilustration = req.file ? req.file.path : null;
+    const ilustration = req.file ? req.file.filename : '';
 
     await sequelize.query(
       `
-      UPDATE tb_ky
+      UPDATE tb_m_kymachine
       SET details = :details, stop6_category = :stop6_category,
           ilustration = COALESCE(:ilustration, ilustration)
       WHERE id = :id
@@ -162,7 +171,7 @@ exports.editKY = async (req, res, next) => {
 exports.deleteKY = async (req, res, next) => {
   try {
     const { id } = req.params;
-    await sequelize.query(`DELETE FROM tb_ky WHERE id = :id`, { replacements: { id } });
+    await sequelize.query(`DELETE FROM tb_m_kymachine WHERE id = :id`, { replacements: { id } });
     res.status(200).json({ msg: 'Success to delete KY' });
   } catch (error) {
     next(error);

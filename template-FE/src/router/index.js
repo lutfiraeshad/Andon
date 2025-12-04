@@ -218,7 +218,7 @@ const appRoutes = [
     path: '/app/KYMachine',
     name: 'KY Machines',
     component: () =>
-      import(/* webpackChunkName: "reports" */ '@/views/KYMachine.vue'),
+      import(/* webpackChunkName: "reports" */ '@/views/KYMachine/KYMachine.vue'),
     meta: {
       requiresAuth: true,
       title: 'KY Machines',
