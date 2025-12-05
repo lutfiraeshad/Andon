@@ -16,34 +16,40 @@
       <CCol md="10" lg="8" class="w-100">
         <CCard class="w-100 mb-3">
           <CCardBody
-            class="d-flex justify-content-center align-items-center p-2"
+            class="d-flex justify-content-center align-items-center"
           >
-            <CButtonGroup class="me-3" role="group" aria-label="Chart mode">
-              <CButton
-                v-for="mode in chartModes"
-                :key="mode.value"
-                :color="
-                  chartViewMode === mode.value ? 'primary' : 'outline-primary'
-                "
-                @click="setChartViewMode(mode.value)"
-                :disabled="isLoading"
-              >
-                {{ mode.label }}
-              </CButton>
-            </CButtonGroup>
-            <CButtonGroup role="group" aria-label="Filter type">
-              <CButton
-                v-for="type in filterTypes"
-                :key="type.value"
-                :color="
-                  filterType === type.value ? 'primary' : 'outline-primary'
-                "
-                @click="setFilterType(type.value)"
-                :disabled="isLoading"
-              >
-                {{ type.label }}
-              </CButton>
-            </CButtonGroup>
+            <CRow>
+              <CCol class="mb-3" style="justify-content: center; align-items: center; display: flex;">
+                <CButtonGroup class="me-3" role="group" aria-label="Chart mode">
+                  <CButton
+                    v-for="mode in chartModes"
+                    :key="mode.value"
+                    :color="
+                      chartViewMode === mode.value ? 'primary' : 'outline-primary'
+                    "
+                    @click="setChartViewMode(mode.value)"
+                    :disabled="isLoading"
+                  >
+                    {{ mode.label }}
+                  </CButton>
+                </CButtonGroup>
+              </CCol>
+              <CCol class="mb-3" style="justify-content: center; align-items: center; display: flex;">
+                <CButtonGroup role="group" aria-label="Filter type">
+                  <CButton
+                    v-for="type in filterTypes"
+                    :key="type.value"
+                    :color="
+                      filterType === type.value ? 'primary' : 'outline-primary'
+                    "
+                    @click="setFilterType(type.value)"
+                    :disabled="isLoading"
+                  >
+                    {{ type.label }}
+                  </CButton>
+                </CButtonGroup>
+              </CCol>
+            </CRow>
           </CCardBody>
         </CCard>
       </CCol>

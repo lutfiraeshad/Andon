@@ -4,25 +4,26 @@
       <CCard>
         <CCardBody>
           <!-- AI Camera Selection -->
-          <CRow class="mb-3">
-            <CCol lg="2" v-for="i in 5" :key="i" class="mb-3">
-              <div class="camera-placeholder">
-                <div class="camera-icon">
-                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14.828 14.828a4 4 0 0 1-5.656 0M9 10h6l-3-3-3 3z"/>
-                    <circle cx="12" cy="13" r="3"/>
-                  </svg>
-                </div>
-                <div class="camera-label">Camera {{ i }}</div>
-                <CButton
-                  class="mt-2"
-                  color="primary"
-                  size="sm"
-                  @click="inspectCamera(i)"
-                >
-                  Inspect
-                </CButton>
-              </div>
+          <CRow class="mb-3 justify-content-center">
+            <CCol lg="2" v-for="camera in cameras" :key="camera.id" class="mb-3">
+              <CCard>
+                <CCardBody class="text-center">
+                  <div class="camera-placeholder">
+                    <div class="camera-icon">
+                      <Camera size="48" />
+                    </div>
+                    <div class="camera-label">{{ camera.name }}</div>
+                    <CButton
+                      class="mt-2"
+                      color="primary"
+                      size="sm"
+                      @click="inspectCamera(camera.id)"
+                    >
+                      Inspect
+                    </CButton>
+                  </div>
+                </CCardBody>
+              </CCard>
             </CCol>
           </CRow>
         </CCardBody>
@@ -322,19 +323,43 @@
     </CModalFooter>
   </CModal>
 
+  <!-- Camera Live-Feed Modal -->
+  <CModal
+    :visible="showCameraModal"
+    @close="closeCameraModal"
+    size="lg"
+    backdrop="static"
+  >
+    <CModalHeader>
+      <CModalTitle>Live Feed: {{ selectedCameraForStream ? selectedCameraForStream.name : '' }}</CModalTitle>
+    </CModalHeader>
+    <CModalBody>
+      <video ref="videoPlayer" class="camera-feed" autoplay playsinline style="width: 100%;"></video>
+      <div v-if="cameraError" class="alert alert-danger m-3">
+        <strong>Error:</strong> {{ cameraError }}
+      </div>
+    </CModalBody>
+    <CModalFooter>
+      <CButton color="secondary" @click="closeCameraModal">
+        Close
+      </CButton>
+    </CModalFooter>
+  </CModal>
+
 </template>
 
 <script>
 import moment from 'moment'
 import { CTable, CTableHead, CTableBody, CTableHeaderCell, CTableRow, CTableDataCell, CCard, CCardBody, CCardHeader, CRow, CCol, CButton, CModal, CModalHeader, CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormTextarea, CInputGroup, CInputGroupText, CProgress } from '@coreui/vue';
 
-import { BarChart3, AlertTriangle, CheckCircle2, Trash2, Eye, Check, X } from 'lucide-vue-next'
+import { BarChart3, AlertTriangle, CheckCircle2, Trash2, Eye, Check, X, Camera } from 'lucide-vue-next'
 import api from '../apis/CommonAPI'
 
 export default {
   name: 'RobotInspection',
   data() {
     return {
+      cameras: [],
       inspections: [],
       loading: false,
       showUploadModal: false,
@@ -346,7 +371,10 @@ export default {
       selectedFile: null,
       filePreview: '',
       uploading: false,
-      selectedCamera: null
+      selectedCamera: null,
+      showCameraModal: false,
+      cameraError: null,
+      selectedCameraForStream: null,
     }
   },
 
@@ -381,6 +409,7 @@ export default {
     Eye,
     Check,
     X,
+    Camera,
   },
 
   computed: {
@@ -405,6 +434,23 @@ export default {
 
 
   methods: {
+    async fetchCameras() {
+      try {
+        const response = await api.get('/camera/list');
+        if (response.status === 200 && Array.isArray(response.data)) {
+          this.cameras = response.data.map(cameraName => ({
+            id: cameraName,
+            name: cameraName
+          }));
+        } else {
+          throw new Error('Failed to fetch cameras or data is not an array');
+        }
+      } catch (error) {
+        console.error('Error fetching cameras:', error);
+        alert('Could not load camera data.');
+      }
+    },
+
     formatDate(dateString) {
       if (!dateString) return ''
       const date = new Date(dateString)
@@ -551,10 +597,60 @@ export default {
       }
     },
 
+    closeCameraModal() {
+      this.showCameraModal = false;
+      this.cameraError = null;
+      this.selectedCameraForStream = null;
+      this.stopCameraStream();
+    },
+
+    async initializeCamera() {
+      this.stopCameraStream(); // Ensure any existing stream is stopped
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        this.cameraError = "Your browser does not support the MediaDevices API.";
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        const videoPlayer = this.$refs.videoPlayer;
+        if (videoPlayer) {
+          videoPlayer.srcObject = stream;
+          videoPlayer.play();
+          this.cameraError = null;
+        }
+      } catch (err) {
+        console.error("Error accessing camera:", err);
+        if (err.name === 'NotAllowedError') {
+          this.cameraError = "Permission to use camera was denied. Please allow camera access in your browser settings.";
+        } else if (err.name === 'NotFoundError') {
+          this.cameraError = "No camera was found. Please ensure a camera is connected.";
+        } else {
+          this.cameraError = `Could not access the camera. Error: ${err.name}`;
+        }
+      }
+    },
+
+    stopCameraStream() {
+      const videoPlayer = this.$refs.videoPlayer;
+      if (videoPlayer && videoPlayer.srcObject) {
+        const stream = videoPlayer.srcObject;
+        const tracks = stream.getTracks();
+        tracks.forEach(track => track.stop());
+        videoPlayer.srcObject = null;
+      }
+    },
+
     inspectCamera(cameraId) {
-      console.log('Inspecting camera:', cameraId);
-      this.selectedCamera = cameraId;
-      this.openUploadModal();
+      const camera = this.cameras.find(c => c.id === cameraId);
+      if (camera) {
+        this.selectedCameraForStream = camera;
+        this.showCameraModal = true;
+        this.$nextTick(() => {
+          this.initializeCamera();
+        });
+      }
     },
 
     viewInspectionDetails(inspection) {
@@ -616,8 +712,12 @@ export default {
   },
   async created() {
     console.log('Robot Inspection page opened - fetching data...');
+    await this.fetchCameras();
     await this.fetchInspections();
     console.log('Data fetching completed for Robot Inspection');
+  },
+  beforeUnmount() {
+    this.stopCameraStream();
   },
 }
 </script>

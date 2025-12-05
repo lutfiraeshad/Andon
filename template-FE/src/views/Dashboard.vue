@@ -67,7 +67,7 @@
           </CRow> -->
 
           <CRow class="stats-row" :class="{ 'landscape-mobile': isLandscapeMobile }">
-            <CCol style="width: 15%;" sm="4">
+            <CCol xs="12" sm="6" md="4" lg="2" xl="2">
               <div class="stat-card active-problems">
                 <div class="stat-icon">
                   <AlertTriangle size="20" />
@@ -78,7 +78,7 @@
                 </div>
               </div>
             </CCol>
-            <CCol style="width: 15%;" sm="4">
+            <CCol xs="12" sm="6" md="4" lg="2" xl="2">
               <div class="stat-card today-problems">
                 <div class="stat-icon">
                   <Clock size="20" />
@@ -89,7 +89,7 @@
                 </div>
               </div>
             </CCol>
-            <CCol style="width: 15%;" sm="4">
+            <CCol xs="12" sm="6" md="4" lg="2" xl="2">
               <div class="stat-card total-duration">
                 <div class="stat-icon">
                   <Timer size="20" />
@@ -100,7 +100,7 @@
                 </div>
               </div>
             </CCol>
-            <CCol style="width: 15%;" sm="4">
+            <CCol xs="12" sm="6" md="4" lg="2" xl="2">
               <div class="stat-card avg-oee">
                 <div class="stat-icon">
                   <BarChart2 size="20" />
@@ -111,7 +111,7 @@
                 </div>
               </div>
             </CCol>
-            <CCol style="width: 15%;" sm="4">
+            <CCol xs="12" sm="6" md="4" lg="2" xl="2">
               <div class="stat-card weekly-ltr">
                 <div class="stat-icon">
                   <FileText size="20" />
@@ -122,7 +122,7 @@
                 </div>
               </div>
             </CCol>
-            <CCol style="width: 15%;" sm="4">
+            <CCol xs="12" sm="6" md="4" lg="2" xl="2">
               <div class="stat-card weekly-sltr">
                 <div class="stat-icon">
                   <FileText size="20" />
@@ -3221,6 +3221,7 @@ p {
   padding-bottom: 0rem;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  margin: 1rem;
 }
 
 .stats-row.landscape-mobile {
@@ -3252,7 +3253,6 @@ p {
 .stat-card {
   background: transparent;
   border-radius: 10px;
-  border: 1px;
   padding: 0.25rem;
   display: flex;
   align-items: center;
@@ -3260,6 +3260,7 @@ p {
   transition: all 0.3s ease;
   height: 55px;
   width: 175px;
+  box-shadow: none;
 }
 
 .stat-card:hover {
@@ -3336,7 +3337,7 @@ p {
   display: block;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 916px) {
   .mobile-hidden {
     display: none !important;
   }
@@ -3683,8 +3684,8 @@ p {
   margin-bottom: 1rem;
 }
 
-/* Hide compact navigation on screens larger than 480px */
-@media (min-width: 481px) {
+/* Hide compact navigation on screens larger than 830px */
+@media (min-width: 916px) {
   .compact-navigation-container {
     display: none;
   }
@@ -4111,6 +4112,34 @@ p {
   outline: none;
   border-color: #007bff;
   box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+@media (max-width: 1420px) {
+  .stats-row > [class*='col-'] {
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+  }
+}
+
+/* For smaller screens, revert to CoreUI's default behavior if needed */
+@media (max-width: 768px) {
+  .stats-row > [class*='col-'] {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+@media (max-width: 576px) {
+  .stats-row > [class*='col-'] {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 916px) {
+  .stats-row {
+    display: none !important;
+  }
 }
 
 </style>

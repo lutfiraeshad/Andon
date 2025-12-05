@@ -34,22 +34,34 @@
         <CCol>
           <LegendStatus class="mb-4" />
 
-          <CRow class="mb-3 align-items-center">
-            <CCol class="d-flex align-items-center" style="gap: 0.5rem;">
-              <CCol class="flex-grow-1">
-                <CInputGroup>
-                  <CInputGroupText id="search-icon">
-                    <Search size="16" />
-                  </CInputGroupText>
-                  <CFormInput v-model="searchKeyword" placeholder="Search machine or problem" />
-                </CInputGroup>
-              </CCol>
-              <CFormSelect v-model="selectedFilter" style="width: 100px;">
+          <CRow class="mb-3">
+            <CCol lg="8">
+              <CInputGroup>
+                <CInputGroupText id="search-icon">
+                  <Search size="16" />
+                </CInputGroupText>
+                <CFormInput v-model="searchKeyword" placeholder="Search machine or problem" />
+              </CInputGroup>
+            </CCol>
+            <CCol lg="2">
+              <treeselect
+                v-model="selectedLine"
+                :options="lineOptions"
+                placeholder="Select Line"
+                style="width: 100%;"
+                :searchable="true"
+                :clearable="true"
+              />
+            </CCol>
+            <CCol lg="2">
+              <CFormSelect v-model="selectedType" style="width: 100%;">
                 <option value="">All</option>
                 <option value="LTR">LTR</option>
                 <option value="SLTR">SLTR</option>
               </CFormSelect>
-              <CButton v-if="monthlyDetails.length > 0" color="secondary" @click="clearMonthlyFilter" size="sm">
+            </CCol>
+            <CCol lg="12" class="mt-3">
+              <CButton v-if="monthlyDetails.length > 0" color="secondary" @click="clearMonthlyFilter" size="sm" style="color: white; width: 100%;">
                 Clear Filter
               </CButton>
             </CCol>
@@ -60,7 +72,8 @@
               <CTableHead>
                 <CTableRow>
                   <CTableHeaderCell>No</CTableHeaderCell>
-                  <CTableHeaderCell>Date</CTableHeaderCell>
+                  <CTableHeaderCell scope="col" class="col-1">Date</CTableHeaderCell>
+                  <CTableHeaderCell>Line</CTableHeaderCell>
                   <CTableHeaderCell>Machine</CTableHeaderCell>
                   <CTableHeaderCell>Problem Description</CTableHeaderCell>
                   <CTableHeaderCell>Duration</CTableHeaderCell>
@@ -74,8 +87,9 @@
                 <CTableRow v-for="(item, index) in (monthlyDetails.length > 0 ? monthlyDetails : filteredProblems)" :key="item.fid || index">
                   <CTableDataCell>{{ index + 1 }}</CTableDataCell>
                   <CTableDataCell>{{ formatDate(item.fstart_time) }}</CTableDataCell>
+                  <CTableDataCell>{{ item.fline }}</CTableDataCell>
                   <CTableDataCell>{{ item.fmc_name }}</CTableDataCell>
-                  <CTableDataCell class="text-left">{{ item.ferror_name }}</CTableDataCell>
+                  <CTableDataCell class="text-left" @click="openEditModal(item)" style="cursor: pointer; color: #007bff; text-decoration: underline;">{{ item.ferror_name }}</CTableDataCell>
                   <CTableDataCell>{{ item.fdur }} min</CTableDataCell>
                   <CTableDataCell><span :class="['indicator', item.tlCheck]" /></CTableDataCell>
                   <CTableDataCell><span :class="['indicator', item.lhCheck]" /></CTableDataCell>
@@ -146,7 +160,7 @@
                               <CTableDataCell>{{ index + 1 }}</CTableDataCell>
                               <CTableDataCell>{{ formatDate(item.fstart_time) }}</CTableDataCell>
                               <CTableDataCell>{{ item.fmc_name }}</CTableDataCell>
-                              <CTableDataCell class="text-left">{{ item.ferror_name }}</CTableDataCell>
+                              <CTableDataCell class="text-left" @click="openEditModal(item)" style="cursor: pointer; color: #007bff; text-decoration: underline;">{{ item.ferror_name }}</CTableDataCell>
                               <CTableDataCell>{{ item.fdur }} min</CTableDataCell>
                               <CTableDataCell><span :class="['indicator', item.tlCheck]" /></CTableDataCell>
                               <CTableDataCell><span :class="['indicator', item.lhCheck]" /></CTableDataCell>
@@ -169,6 +183,15 @@
       </CRow>
     </CCardBody>
   </CCard>
+  <EditProblemModal
+    :visible="visibleEditModal"
+    :submitData="editSubmit"
+    :machineOptions="machineOptions"
+    :lineOptions="lineOptions"
+    :modalLoading="editModalLoading"
+    @close="visibleEditModal = false"
+    @submit="saveEditSubmit"
+  />
 </template>
 
 <script>
@@ -198,6 +221,11 @@ import { Search } from 'lucide-vue-next'
 import LegendStatus from '@/components/LTBSummary/LegendStatus.vue'
 import api from '@/apis/CommonAPI'
 import ApexCharts from 'vue3-apexcharts'
+import EditProblemModal from './ProblemHistory/EditProblemModal.vue'
+import { ref } from 'vue'
+import Treeselect from 'vue3-treeselect'
+
+import 'vue3-treeselect/dist/vue3-treeselect.css'
 
 const LINE_MAP = {
   hpdc: 'casting',
@@ -231,12 +259,15 @@ export default {
     LegendStatus,
     ApexCharts,
     Search,
+    EditProblemModal,
+    Treeselect,
   },
   data() {
     return {
       problems: [],
       searchKeyword: '',
-      selectedFilter: '',
+      selectedType: '',
+      selectedLine: null,
       isLoading: false,
       currentTab: 0,
       selectedYear: null,
@@ -305,12 +336,27 @@ export default {
       chartSeries: [{
         name: 'LTB Total',
         data: []
-      }]
+      }],
+      visibleEditModal: false,
+      editModalLoading: false,
+      editSubmit: {},
+      machines: [],
+      machineOptions: [],
+      lines: [],
+      lineOptions: [],
+      memberOption: [],
     }
   },
   computed: {
     filteredProblems() {
       let list = this.problems
+
+      if (this.selectedLine) {
+        const selectedLineObj = this.lineOptions.find(l => l.id === this.selectedLine);
+        if (selectedLineObj) {
+          list = list.filter(item => item.fline === selectedLineObj.label);
+        }
+      }
 
       if (this.searchKeyword) {
         const keyword = this.searchKeyword.toLowerCase().trim()
@@ -320,7 +366,12 @@ export default {
           return machineName.includes(keyword) || problemName.includes(keyword)
         })
       }
-      // Remove manual filtering since data is now fetched from API with proper filtering
+      // Note: Filtering for selectedType might require more info on data structure
+      if (this.selectedType) {
+        // This is a placeholder logic. We need to know how to identify LTR/SLTR problems.
+        // Assuming a property like 'item.type' or similar.
+        // The 'fetchFilteredData' method suggests this might be a server-side filter.
+      }
       return list
     },
     yearOptions() {
@@ -525,11 +576,300 @@ export default {
     clearMonthlyFilter() {
       this.monthlyDetails = [];
       this.selectedMonthName = '';
-    }
+    },
+    async openEditModal(problem) {
+      try {
+        this.editModalLoading = true
+        const response = await api.get(`/smartandon/problemId/${problem.fid}`)
+        if (response.status !== 200) {
+          throw new Error('Failed to fetch problem, status: ' + response.status)
+        }
+        const problemData = response.data
+        console.log('Problem data:', problemData)
+        this.editSubmit = this.mapProblemDataToSubmit(problemData)
+        console.log('Edit submit data sent to EditProblemModal:', JSON.stringify(this.editSubmit, null, 2))
+
+        this.visibleEditModal = true
+      } catch (error) {
+        alert('Failed to load problem data: ' + error.message)
+        console.error(error)
+      } finally {
+        this.editModalLoading = false
+      }
+    },
+
+    mapProblemDataToSubmit(problemData) {
+      const formatDateToISO = (dateStr) => {
+        if (!dateStr) return ''
+        const date = new Date(dateStr)
+        const year = date.getFullYear()
+        const month = String(date.getMonth() + 1).padStart(2, '0')
+        const day = String(date.getDate()).padStart(2, '0')
+        const hours = String(date.getHours()).padStart(2, '0')
+        const minutes = String(date.getMinutes()).padStart(2, '0')
+        return `${year}-${month}-${day}T${hours}:${minutes}`
+      }
+
+      const terjadiRaw = problemData?.analysis?.TERJADI
+      const lamaRaw = problemData?.analysis?.LAMA
+
+      return {
+        machineName: problemData?.fmc_name || '',
+        line: problemData?.fline || '',
+        fidProblem: problemData?.fid || '',
+        maker: problemData?.fmaker || '',
+        operationNo: problemData?.foperation_no || '',
+        problems: problemData?.ferror_name || '',
+        uraianKejadian: problemData?.descResult?.general || '',
+        uploadImage: problemData?.uraianResult?.general || '',
+        ilustrasiStandart: problemData?.descResult?.standard || '',
+        standartImage: problemData?.uraianResult?.standard || '',
+        ilustrasiActual: problemData?.descResult?.actual || '',
+        actualImage: problemData?.uraianResult?.actual || '',
+        gapBetweenStandarAndActual: problemData?.gapIlustrasi || '',
+        pilihFocusThemaMember: problemData?.pilihFocusThemaMember || '',
+        pilihTaskforce: problemData?.pilihTaskforce || '',
+        operator: problemData?.foperator ? problemData.foperator.split(/,|&/) : [],
+        avCategory: problemData?.fav_categoty || '',
+        shift: problemData?.fshift || '',
+        startDate: formatDateToISO(problemData?.fstart_time) || '',
+        finishDate: formatDateToISO(problemData?.fend_time) || '',
+        durationMin: problemData?.fdur || '',
+        problemCategory: problemData?.problemCategory || '',
+        itemTemporaryAction: problemData?.temporaryAction || '',
+        rootcauses5Why: problemData?.freal_prob || '',
+        tambahAnalysisTerjadi: (() => {
+          if (Array.isArray(terjadiRaw)) return terjadiRaw
+          if (typeof terjadiRaw === 'string') {
+            try { const v = JSON.parse(terjadiRaw); return Array.isArray(v) ? v : [] } catch { return [] }
+          }
+          return []
+        })(),
+        tambahAnalisisLama: (() => {
+          if (Array.isArray(lamaRaw)) return lamaRaw
+          if (typeof lamaRaw === 'string') {
+            try { const v = JSON.parse(lamaRaw); return Array.isArray(v) ? v : [] } catch { return [] }
+          }
+          return []
+        })(),
+        whyImage: problemData?.why1_img || '',
+        pilihO6: problemData?.oCategory || '',
+        stepRepair: problemData?.fstep_repair || '',
+        stepRepairNew: problemData?.fstep_new || '',
+        partChange: problemData?.fpart_change || '',
+        countermeasureKenapaTerjadi: problemData?.fpermanet_cm || '',
+        yokoten: problemData?.fyokoten || '',
+        rootcause5WhyKenapaLama: problemData?.rootcause5WhyKenapaLama || '',
+        pilihQ6: problemData?.qCategory || '',
+        pilihPM6: problemData.pmCategory || '',
+        whyLamaImage: problemData?.why2_img || '',
+        countermeasureKenapaLama: problemData?.fpermanet_cm_lama || '',
+        attachmentMeeting: problemData?.attachmentMeeting || '',
+        comments5WhySH: problemData?.comments5WhySH || '',
+        comments5WhyLH: problemData?.comments5WhyLH || '',
+        commentsCountermeasure: problemData?.commentsCountermeasure || '',
+        file_report: problemData?.file_report || '',
+        uploadFile: problemData?.uploadFile || '',
+        agreeTerms: false,
+        fiveWhyLhApprove: problemData?.fiveWhyLhApprove || 0,
+        fiveWhyShApprove: problemData?.fiveWhyShApprove || 0,
+        fiveWhyLhFeedback: problemData?.fiveWhyLhFeedback,
+        fiveWhyShFeedback: problemData?.fiveWhyShFeedback,
+        cmLhApprove: problemData?.cmLhApprove || 0,
+        cmShApprove: problemData?.cmShApprove || 0,
+        cmTlApprove: problemData?.cmTlApprove || 0,
+        cmDhApprove: problemData?.cmDhApprove || 0,
+        cmLhFeedback: problemData?.cmLhFeedback,
+        cmShFeedback: problemData?.cmShFeedback,
+        cmTlFeedback: problemData?.cmTlFeedback,
+        cmDhFeedback: problemData?.cmDhFeedback,
+        fiveWhyTlApprove: problemData?.fiveWhyTlApprove || 0,
+        sparepart_list: JSON.stringify(problemData?.sparepart_list ?? []),
+      }
+    },
+
+    async saveEditSubmit(submitData) {
+      console.log('Saving edit submit data: ', submitData)
+      if (!submitData.machineName) {
+        alert('Please input machine name')
+        return
+      }
+      if (!submitData.line) {
+        alert('Please input line')
+        return
+      }
+      if (!submitData.problems) {
+        alert('Please input problems')
+        return
+      }
+      if (!submitData.agreeTerms) {
+        alert('You must agree to terms and conditions before submitting')
+        return
+      }
+
+      let machineId = submitData.machineName;
+      let lineId = submitData.line;
+
+      if (typeof machineId === 'string') {
+        const machineObj = this.machineOptions.find(m => m.label === machineId);
+        if (machineObj) machineId = machineObj.id;
+      }
+      if (typeof lineId === 'string') {
+        const lineObj = this.lineOptions.find(l => l.label === lineId);
+        if (lineObj) lineId = lineObj.id;
+      }
+
+      let operatorNames = Array.isArray(submitData.operator)
+        ? submitData.operator.map(op => {
+            if (typeof op === 'string') {
+              return op;
+            }
+            const memberObj = this.memberOption.find(m => m.id === op);
+            return memberObj ? memberObj.label : op;
+          })
+        : [];
+
+      try {
+        const payload = {
+          machineName: submitData.machineName,
+          lineName: submitData.line,
+          problemDescription: submitData.problems,
+          operator: operatorNames.join(','),
+          fid: submitData.fidProblem,
+          maker: submitData.maker,
+          operationNo: submitData.operationNo,
+          avCategory: submitData.avCategory,
+          shift: submitData.shift,
+          startDate: submitData.startDate,
+          finishDate: submitData.finishDate,
+          durationMin: submitData.durationMin,
+          problemCategory: submitData.problemCategory,
+          itemTemporaryAction: submitData.itemTemporaryAction,
+          rootcauses5Why: submitData.rootcauses5Why,
+          stepRepair: JSON.stringify(submitData.stepRepair),
+          stepRepairNew: JSON.stringify(submitData.stepRepairNew),
+          partChange: submitData.partChange,
+          countermeasureKenapaTerjadi: JSON.stringify(submitData.cmKenapaTerjadi),
+          countermeasureKenapaLama: JSON.stringify(submitData.cmKenapaLama),
+          yokoten: JSON.stringify(submitData.yokoten),
+          rootcause5WhyKenapaLama: submitData.rootcause5WhyKenapaLama,
+          tambahAnalisisLama: JSON.stringify(submitData.tambahAnalisisLama || []),
+          tambahAnalysisTerjadi: JSON.stringify(submitData.tambahAnalysisTerjadi || []),
+          whyImage: submitData.whyImage,
+          whyLamaImage: submitData.whyLamaImage,
+          comments5WhySH: submitData.comments5WhySH,
+          comments5WhyLH: submitData.comments5WhyLH,
+          commentsCountermeasure: submitData.commentsCountermeasure,
+          attachmentMeeting: submitData.attachmentMeeting,
+          file_report: submitData.file_report,
+          uploadFile: submitData.uploadFile,
+          actualImage: submitData.actualImage,
+          uploadImage: submitData.uploadImage,
+          ilustrasiActual: submitData.ilustrasiActual,
+          ilustrasiStandart: submitData.ilustrasiStandart,
+          standartImage: submitData.standartImage,
+          gapBetweenStandarAndActual: submitData.gapBetweenStandarAndActual,
+          uraianKejadian: submitData.uraianKejadian,
+          agreeTerms: submitData.agreeTerms,
+          oCategory: submitData.oCategory,
+          qCategory: submitData.qCategory,
+          pmCategory: submitData.pmCategory,
+          fiveWhyTlApprove: submitData.fiveWhyTlApprove,
+          fiveWhyLhApprove: submitData.fiveWhyLhApprove,
+          fiveWhyShApprove: submitData.fiveWhyShApprove,
+          cmTlApprove: submitData.cmTlApprove,
+          cmLhApprove: submitData.cmLhApprove,
+          cmShApprove: submitData.cmShApprove,
+          cmDhApprove: submitData.cmDhApprove,
+          fiveWhyLhFeedback: submitData.fiveWhyLhFeedback,
+          fiveWhyShFeedback: submitData.fiveWhyShFeedback,
+          cmLhFeedback: submitData.cmLhFeedback,
+          cmShFeedback: submitData.cmShFeedback,
+          cmTlFeedback: submitData.cmTlFeedback,
+          cmDhFeedback: submitData.cmDhFeedback,
+          sparepart_list: JSON.stringify(submitData.sparepart_list ?? []),
+        }
+        const formData = new FormData()
+        Object.keys(payload).forEach((key) => {
+          const value = payload[key]
+          const isFileField = [
+            'actualImage',
+            'uploadImage',
+            'whyLamaImage',
+            'whyImage',
+            'attachmentMeeting',
+            'standartImage',
+          ].includes(key)
+
+          if (isFileField && value instanceof File) {
+            formData.append(key, value)
+          } else if (isFileField && typeof value === 'string' && value) {
+            formData.append(key, value)
+          } else if (isFileField && !value) {
+          } else {
+            formData.append(key, value ?? '')
+          }
+        })
+
+        const response = await api.put('/smartandon/update', null, formData)
+        console.log('Update response:', response)
+        if (response.status === 200) {
+          alert('Problem updated successfully')
+          this.visibleEditModal = false
+          this.editSubmit = {}
+          this.fetchData()
+        } else {
+          throw new Error('Failed to update problem, status: ' + response.status)
+        }
+      } catch (error) {
+        console.error(error)
+        alert('Error updating problem: ' + error.message)
+      }
+    },
+    async fetchOptions() {
+      try {
+        const responseMachines = await api.get('/smartandon/machine');
+        this.machines = responseMachines.data;
+        this.machineOptions = responseMachines.data.map((machine) => ({
+          id: machine.fid,
+          label: machine.fmc_name,
+        }));
+      } catch (error) {
+        console.error('Failed to fetch machines:', error);
+      }
+      try {
+        const responseLines = await api.get('/smartandon/line');
+        this.lines = responseLines.data;
+        this.lineOptions = responseLines.data.map((line) => ({
+          id: line.fid,
+          label: line.fline,
+        }));
+      } catch (error) {
+        console.error('Failed to fetch lines:', error);
+        this.lineOptions = [];
+      }
+      try {
+        const memberResponse = await api.get('/smartandon/member')
+        if (memberResponse.status !== 200) {
+          throw new Error('Failed to fetch members, status: ' + memberResponse.status)
+        }
+        this.memberOption = memberResponse.data.map((member) => ({
+          id: member.fid,
+          label: member.fname,
+        }))
+      } catch (error) {
+        console.error('Failed to fetch members:', error)
+      }
+    },
   },
   watch: {
-    selectedFilter(newValue) {
-      console.log('Selected Filter changed to:', newValue)
+    selectedType(newValue) {
+      if (newValue) {
+        this.fetchFilteredData(newValue);
+      } else {
+        this.fetchData();
+      }
+      console.log('Selected Type changed to:', newValue)
     },
     selectedYear() {
       console.log('Selected year changed to:', this.selectedYear)
@@ -538,6 +878,7 @@ export default {
   },
   mounted() {
     this.fetchData()
+    this.fetchOptions()
   }
 }
 </script>
@@ -555,7 +896,7 @@ export default {
 }
 
 .tableFixHead {
-  max-height: 70vh;
+  max-height: 100vh;
   overflow-y: auto;
   width: 100%;
 }
