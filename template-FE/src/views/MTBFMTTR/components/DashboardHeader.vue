@@ -9,7 +9,6 @@
           <span class="me-3">{{ currentDate }}</span>
           <div class="live-indicator d-flex align-items-center">
             <span class="live-dot"></span>
-            <span class="ms-1">{{ currentTime }}</span>
           </div>
           <div class="ms-3 user-info">
             <span><User size="16" class="me-1" /> {{ username }}</span>

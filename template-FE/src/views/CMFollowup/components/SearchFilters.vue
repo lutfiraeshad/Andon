@@ -2,7 +2,7 @@
   <CCard class="mt-3 mb-3 custom-card">
     <CCardBody>
       <CRow>
-        <CCol>
+        <CCol lg="3" class="mb-3">
           <CFormLabel for="startDate">Start</CFormLabel>
           <CInputGroup>
             <CInputGroupText id="basic-addon1">
@@ -17,7 +17,7 @@
           </CInputGroup>
         </CCol>
 
-        <CCol>
+        <CCol lg="3" class="mb-3">
           <CFormLabel for="finishDate">Finish</CFormLabel>
           <CInputGroup>
             <CInputGroupText id="basic-addon2">
@@ -32,7 +32,7 @@
           </CInputGroup>
         </CCol>
 
-        <CCol class="md-3">
+        <CCol class="mb-3" lg="3">
           <CFormLabel for="lineSelect">Line</CFormLabel>
             <Treeselect
               id="lineSelect"
@@ -47,7 +47,7 @@
             />
         </CCol>
 
-        <CCol class="md-3">
+        <CCol class="mb-3" lg="3">
           <CFormLabel for="selectedMachineName">Machine Name</CFormLabel>
             <Treeselect
               id="selectedMachineName"
@@ -63,7 +63,7 @@
         </CCol>
       </CRow>
 
-      <CRow class="mt-3 mb-4 g-1 align-items-end">
+      <CRow class="mb-3 mb-4 g-1 align-items-end">
         <CCol md="10" class="px-1">
           <CFormLabel for="keyword">Search</CFormLabel>
           <CInputGroup>
@@ -79,7 +79,7 @@
           </CInputGroup>
         </CCol>
 
-        <CCol md="1" class="px-1">
+        <CCol lg="1" class="px-1">
           <CFormLabel>Category</CFormLabel>
           <CFormSelect :model-value="selectedCategory" @update:model-value="$emit('update:selectedCategory', $event)">
             <option value="">All</option>
@@ -88,7 +88,7 @@
           </CFormSelect>
         </CCol>
 
-        <CCol md="1" class="px-1">
+        <CCol lg="1" class="px-1">
           <CFormLabel>Shift</CFormLabel>
           <CFormSelect :model-value="selectedShift" @update:model-value="$emit('update:selectedShift', $event)">
             <option value="">All</option>
@@ -101,7 +101,7 @@
       <hr />
 
       <CRow class="mt-4 mb-3">
-        <CCol sm="2">
+        <CCol sm="2" class="mb-3">
           <CButton 
             :disabled="loading" 
             style="width: 100%" 
@@ -112,7 +112,7 @@
             Reset
           </CButton>
         </CCol>
-        <CCol sm="10">
+        <CCol sm="10" class="mb-3">
           <CButton 
             :disabled="loading" 
             style="width: 100%" 

@@ -1,4 +1,5 @@
 <template>
+  
   <CContainer fuild>
     <CCol>Smartandon</CCol>
   </CContainer>

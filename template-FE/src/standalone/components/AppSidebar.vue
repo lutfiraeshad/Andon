@@ -229,6 +229,30 @@
               //   name: 'Robot Inspection',
               //   icon: 'cilJustifyLeft',
               //   parentId: 'ROOT',
+
+              //   items: [
+              //     {
+              //       component: 'CNavItem',
+              //       to: '/app/RobotInspection',
+              //       name: 'Robot Inspection',
+              //       icon: 'cilSpeedometer',
+              //       parentId: 'ROOT',
+              //     },
+              //     {
+              //       component: 'CNavItem',
+              //       to: '/app/CameraSettings',
+              //       name: 'Camera Settings',
+              //       icon: 'cilHistory',
+              //       parentId: 'ROOT',
+              //     },
+              //     {
+              //       component: 'CNavItem',
+              //       to: '/app/CollectingSample',
+              //       name: 'Collecting Sample',
+              //       icon: 'cilHistory',
+              //       parentId: 'ROOT',
+              //     },
+              //   ],
               // },
             ]
           }

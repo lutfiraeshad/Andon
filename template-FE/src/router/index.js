@@ -182,6 +182,32 @@ const appRoutes = [
   },
 
   {
+    path: '/app/CameraSettings',
+    name: 'Camera Settings',
+    component: () =>
+      import(
+        /* webpackChunkName: "reports" */ '@/views/CameraSettings.vue'
+      ),
+    meta: {
+      requiresAuth: true,
+      title: 'Camera Settings',
+    },
+  },
+
+  {
+    path: '/app/CollectingSample',
+    name: 'Collecting Sample',
+    component: () =>
+      import(
+        /* webpackChunkName: "reports" */ '@/views/CollectingSample.vue'
+      ),
+    meta: {
+      requiresAuth: true,
+      title: 'Collecting Sample',
+    },
+  },
+
+  {
     path: '/app/FocusThema',
     name: 'Focus Thema',
     component: () =>

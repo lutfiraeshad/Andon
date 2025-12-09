@@ -31,11 +31,16 @@ const frontendRoutes = require('./smartandon/frontend');
 
 const GaugeRoute = require('./qdc/Guage.route');
 const CommonRoute = require('./qdc/Common.route');
+const cameraRoutes = require('./camera.route');
 const { path } = require('../app');
 
 const router = express.Router();
 
 const defaultRoutes = [
+  {
+    path: '/camera',
+    route: cameraRoutes,
+  },
   {
     path: '/gauge',
     route: GaugeRoute,
