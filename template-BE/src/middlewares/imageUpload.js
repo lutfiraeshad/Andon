@@ -2,7 +2,7 @@ const multer = require('multer');
 
 var storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, __basedir + '/public/uploads/');
+    cb(null, __basedir + '/uploads/ky/');
   },
 
   filename: (req, file, cb) => {

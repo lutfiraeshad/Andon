@@ -28,9 +28,9 @@
 
             <!-- ADD FORM -->
             <CCard v-if="addMode" class="mt-3 p-3">
-                <CFormInput v-model="newKy.details" placeholder="Enter KY Description" label="Description" />
+                <CFormInput v-model="newKy.details" placeholder="Enter KY Description" label="Description KY" />
 
-                <CFormLabel class="mt-3">Stop 6</CFormLabel>
+                <CFormLabel class="mt-3">Stop 6 Category</CFormLabel>
                 <CFormSelect v-model="newKy.stop6_category">
                     <option v-for="cat in stop6" :key="cat.id" :value="cat.id">
                         {{ cat.label }}
@@ -46,13 +46,18 @@
                 </CButton>
             </CCard>
 
+            <!-- EDIT MODE LABEL -->
+            <CBadge color="primary" v-if="isEditLabel" class="mt-3">
+                Edit Mode
+            </CBadge>
+
             <!-- TABLE DETAIL -->
             <CTable bordered responsive class="mt-3">
                 <CTableHead>
                     <CTableRow>
                         <CTableHeaderCell>No</CTableHeaderCell>
                         <CTableHeaderCell>Description</CTableHeaderCell>
-                        <CTableHeaderCell>Stop 6</CTableHeaderCell>
+                        <CTableHeaderCell>Stop 6 Category</CTableHeaderCell>
                         <CTableHeaderCell>Illustration</CTableHeaderCell>
                         <CTableHeaderCell>Actions</CTableHeaderCell>
                     </CTableRow>
@@ -86,10 +91,34 @@
 
                         <!-- ILLUSTRATION -->
                         <CTableDataCell>
-                            <img v-if="ky.ilustration" :src="resolveUrl(ky.ilustration)" style="width: 100px" />
-                            <span v-else class="text-danger fw-bold">
-                                No Image
-                            </span>
+                            <!-- NORMAL MODE -->
+                            <template v-if="!ky.is_edit">
+                                <img v-if="ky.ilustration" :src="resolveUrl(ky.ilustration)" style="width: 100px" />
+                                <span v-else class="text-danger fw-bold">No Image</span>
+                            </template>
+
+                            <!-- EDIT MODE -->
+                            <template v-else>
+
+                                <CRow v-if="ky.ilustration">
+                                    <CCol xs="12">
+                                        <img :src="resolveUrl(ky.ilustration)" style="width: 100px" />
+                                    </CCol>
+
+                                    <CCol xs="12" class="mt-2">
+                                        <CFormLabel>File input (optional)</CFormLabel>
+                                        <CFormInput type="file" @change="ky.ilustration = $event.target.files[0]" />
+                                    </CCol>
+                                </CRow>
+
+                                <CRow v-else>
+                                    <CCol xs="12">
+                                        <CFormLabel>Upload Image</CFormLabel>
+                                        <CFormInput type="file" @change="ky.ilustration = $event.target.files[0]" />
+                                    </CCol>
+                                </CRow>
+
+                            </template>
                         </CTableDataCell>
 
                         <!-- ACTIONS -->
@@ -100,7 +129,7 @@
                             </CButton>
 
                             <CButton v-else color="success" variant="outline" size="sm" @click="submitUpdate(ky)">
-                                Submit
+                                Submit Edit
                             </CButton>
 
                             <CButton color="danger" variant="outline" size="sm" class="ms-2"
@@ -128,7 +157,7 @@ import {
     CTableRow, CTableHeaderCell, CTableDataCell
 } from '@coreui/vue'
 
-import { ref } from 'vue'
+import { ref, watch, computed } from 'vue'
 
 const props = defineProps({
     visible: Boolean,
@@ -137,14 +166,25 @@ const props = defineProps({
     machine: Object
 })
 
-const emit = defineEmits(['close', 'create', 'update', 'delete'])
-
 const addMode = ref(false)
+
+const isEditLabel = computed(() => {
+    const rowEditing = props.details?.some(d => d.is_edit === true)
+    return addMode.value || rowEditing
+})
+
+const emit = defineEmits(['close', 'create', 'update', 'delete'])
 
 const newKy = ref({
     details: '',
-    stop6_category: '',
+    stop6_category: props.stop6?.[0]?.id || '',
     ilustration: null
+})
+
+watch(addMode, (v) => {
+    if (v) {
+        newKy.value.stop6_category = props.stop6?.[0]?.id || ''
+    }
 })
 
 const onFileUpload = (e) => {
@@ -153,7 +193,7 @@ const onFileUpload = (e) => {
 
 const submitCreate = () => {
     emit('create', newKy.value)
-    newKy.value = { details: '', stop6_category: '', ilustration: null }
+    newKy.value = { details: '', stop6_category: props.stop6?.[0]?.id || '', ilustration: null }
     addMode.value = false
 }
 
@@ -167,27 +207,21 @@ const submitDelete = (id) => {
 }
 
 const resolveUrl = (path) => {
-    if (!path) return '';
+    if (!path) return ""
+
+    if (path instanceof File) {
+        return URL.createObjectURL(path)
+    }
 
     const baseURL = process.env.VUE_APP_API_URL
-        ? process.env.VUE_APP_API_URL.replace('/api', '')
-        : 'http://localhost:3000';
+        ? process.env.VUE_APP_API_URL.replace("/api", "")
+        : "http://localhost:3000"
 
-    let cleanPath = path.replace(/\\/g, '/');
-    let finalPath = '';
-
-    if (cleanPath.includes('uploads/ky/')) {
-        const lastSlashIndex = cleanPath.lastIndexOf('/');
-        const filename = cleanPath.substring(lastSlashIndex + 1);
-        finalPath = `/uploads/ky/${filename}`;
-    } else {
-        let filename = cleanPath;
-        const lastSlashIndex = cleanPath.lastIndexOf('/');
-        if (lastSlashIndex !== -1) {
-            filename = cleanPath.substring(lastSlashIndex + 1);
-        }
-        finalPath = `/public/uploads/${filename}`;
+    if (typeof path === "string" && path.includes("uploads/ky")) {
+        const cleanPath = path.replace(/\\/g, "/")
+        return `${baseURL}/${cleanPath}`
     }
-    return `${baseURL}${finalPath}`;
-};
+
+    return `${baseURL}/uploads/ky/${path}`
+}
 </script>

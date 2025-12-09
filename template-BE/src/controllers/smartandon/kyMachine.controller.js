@@ -149,17 +149,23 @@ exports.addKY = async (req, res, next) => {
 
 exports.editKY = async (req, res, next) => {
   try {
-    const { id, details, stop6_category } = req.body;
-    const ilustration = req.file ? req.file.filename : '';
+    const { id, details, stop6_category, ilustration_old } = req.body;
+
+    let ilustrationFinal = ilustration_old || null;
+
+    if (req.file) {
+      ilustrationFinal = req.file.filename;
+    }
 
     await sequelize.query(
       `
       UPDATE tb_m_kymachine
-      SET details = :details, stop6_category = :stop6_category,
-          ilustration = COALESCE(:ilustration, ilustration)
+      SET details = :details,
+          stop6_category = :stop6_category,
+          ilustration = COALESCE(:ilustrationFinal, ilustration)
       WHERE id = :id
     `,
-      { replacements: { id, details, stop6_category, ilustration } }
+      { replacements: { id, details, stop6_category, ilustrationFinal } }
     );
 
     res.status(200).json({ msg: 'Success to edit KY' });

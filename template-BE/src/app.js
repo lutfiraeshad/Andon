@@ -54,9 +54,6 @@ app.use('/reports/uploads', express.static(path.join(__dirname, '../reports/uplo
 // Serve static files from uploads directory
 app.use('/uploads/ky', express.static(path.join(__dirname, '../uploads/ky')));
 
-// Static folder configuration for files uploaded by Multer (imageUpload.js)
-app.use('/public/uploads', express.static(path.join(__dirname, '../public/uploads')));
-
 // jwt authentication
 app.use(passport.initialize());
 passport.use('jwt', jwtStrategy);
