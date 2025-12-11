@@ -483,7 +483,7 @@ export default {
       {
         title: 'KY Machines',
         icon: 'TriangleAlert',
-        description: 'Machine hazard prediction and safety observation records',
+        description: 'Machine hazard monitoring and safety records',
         color: 'secondary',
         route: '/app/KYMachine',
       },

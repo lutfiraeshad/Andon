@@ -1,7 +1,7 @@
 <template>
   <CRow>
     <CCol>
-      <h3>CM Follow-up</h3>
+      <h3>CM Followup</h3>
       <p>Post-problem countermeasure tracking</p>
     </CCol>
   </CRow>

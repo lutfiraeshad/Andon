@@ -1,6 +1,11 @@
 <template>
     <CContainer fluid>
-        <h6 class="mt-2">KY Machine</h6>
+        <CRow>
+            <CCol>
+                <h3>KY Machines</h3>
+                <p>Machine hazard monitoring & records</p>
+            </CCol>
+        </CRow>
 
         <!-- FILTER SECTION -->
         <CRow>
