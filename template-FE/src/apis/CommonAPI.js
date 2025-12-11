@@ -29,10 +29,6 @@ export default {
   },
 
   async get(url, params, callback) {
-    // process.env.VUE_APP_STANDALONE_SINGLE_SPA == 'true' ?
-    //     localStorage.setItem('id_token', process.env.VUE_APP_TKN)
-    //     : console.log('STANDALONE_SINGLE_SPA FALSE')
-    // const token = localStorage.getItem('id_token')
     const token = localStorage.getItem('token')
     let config = {
       headers: {
@@ -41,44 +37,32 @@ export default {
     }
 
     let detailUrl = process.env.VUE_APP_API_URL + url
+    let finalParams = params
 
-    // If params is provided and is an object, add as query parameters
-    if (
-      params &&
-      typeof params === 'object' &&
-      Object.keys(params).length > 0
-    ) {
-      const queryParams = new URLSearchParams()
-      Object.keys(params).forEach((key) => {
-        if (
-          params[key] !== undefined &&
-          params[key] !== null &&
-          params[key] !== ''
-        ) {
-          queryParams.append(key, params[key])
+    if (params && typeof params === 'object' && params.params) {
+      finalParams = params.params
+    }
+
+    if (finalParams && typeof finalParams === 'object') {
+      const qs = new URLSearchParams()
+
+      Object.keys(finalParams).forEach((key) => {
+        const val = finalParams[key]
+        if (val !== undefined && val !== null && val !== '') {
+          qs.append(key, val)
         }
       })
-      const queryString = queryParams.toString()
-      if (queryString) {
-        detailUrl += '?' + queryString
+
+      const qsString = qs.toString()
+      if (qsString) {
+        detailUrl += '?' + qsString
       }
     }
 
-    const request = axios
+    return axios
       .get(detailUrl, { ...config, timeout: 30000 })
-      .then((response) => {
-        if (callback) {
-          return callback(response, null)
-        }
-        return response
-      })
-      .catch((error) => {
-        if (callback) {
-          return callback(error.response, error)
-        }
-        return error
-      })
-    return request
+      .then((response) => (callback ? callback(response, null) : response))
+      .catch((error) => (callback ? callback(error.response, error) : error))
   },
 
   async post(url, params, callback) {

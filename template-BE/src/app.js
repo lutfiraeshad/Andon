@@ -70,12 +70,23 @@ app.use('/api', routes);
 app.use('/dashboard', dashboardRoutes);
 // app.use('/problem', dashboardRoutes);
 
+const feDistPath = path.join(__dirname, '../../template-FE/dist');
+
 // Serve static files from the built frontend directory
-app.use(express.static(path.join(__dirname, '../../template-FE/dist')));
+app.use(express.static(feDistPath));
 
 // Catch all handler: send back the index.html for SPA routes
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../../template-FE/dist/index.html'));
+app.get('*', (req, res, next) => {
+  if (req.originalUrl.startsWith('/api')) return next();
+  if (req.originalUrl.startsWith('/uploads')) return next();
+  if (req.originalUrl.startsWith('/reports')) return next();
+
+  try {
+    return res.sendFile(path.join(feDistPath, 'index.html'));
+  } catch (err) {
+    console.log('SPA fallback index.html not found → skipping');
+    return next();
+  }
 });
 
 // Handle Chrome DevTools specific route to prevent errors

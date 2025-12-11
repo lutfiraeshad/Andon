@@ -6,27 +6,13 @@
     </CCol>
   </CRow>
 
-  <SearchFilters 
-    :filterStartDate="filters.start_date" 
-    :filterFinishDate="filters.end_date"
-    :selectedLine="filters.line" 
-    :selectedMachineName="filters.machine" 
-    :searchKeyword="filters.keyword"
-    :selectedCategory="filters.category" 
-    :selectedShift="filters.shift" 
-    :lineOptions="lineOptions"
-    :machineOptions="machineOptions" 
-    :loading="loading"
-    @update:filterStartDate="val => filters.start_date = val"
-    @update:filterFinishDate="val => filters.end_date = val" 
-    @update:selectedLine="val => filters.line = val"
-    @update:selectedMachineName="val => filters.machine = val"
-    @update:searchKeyword="val => filters.keyword = val"
-    @update:selectedCategory="val => filters.category = val" 
-    @update:selectedShift="val => filters.shift = val"
-    @search="fetchCMFollowup" 
-    @reset="resetFilters" 
-  />
+  <SearchFilters :filterStartDate="filters.start_date" :filterFinishDate="filters.end_date" :selectedLine="filters.line"
+    :selectedMachineName="filters.machine" :searchKeyword="filters.keyword" :selectedCategory="filters.category"
+    :selectedShift="filters.shift" :lineOptions="lineOptions" :machineOptions="machineOptions" :loading="loading"
+    @update:filterStartDate="val => filters.start_date = val" @update:filterFinishDate="val => filters.end_date = val"
+    @update:selectedLine="val => filters.line = val" @update:selectedMachineName="val => filters.machine = val"
+    @update:searchKeyword="val => filters.keyword = val" @update:selectedCategory="val => filters.category = val"
+    @update:selectedShift="val => filters.shift = val" @search="fetchCMFollowup" @reset="resetFilters" />
 
   <Container>
     <CRow>
@@ -42,11 +28,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import dayjs from 'dayjs'
 import api from '@/apis/CommonAPI'
-import { getCMFollowup } from '@/apis/cmFollowup'
-
 import SearchFilters from '@/views/CMFollowup/components/SearchFilters.vue'
 import ProblemsTable from '@/views/CMFollowup/components/ProblemsTable.vue'
 import CMIndicator from '@/views/CMFollowup/components/CMIndicator.vue'
@@ -66,32 +50,124 @@ const loading = ref(false)
 const progress = ref(0)
 const triggerKey = ref(0)
 const tableData = ref([])
+
 const lineOptions = ref([])
 const machineOptions = ref([])
 
-const getLineLabel = id => lineOptions.value.find(l => l.id === id)?.label
-const getMachineLabel = id => machineOptions.value.find(m => m.id === id)?.label
+const getLineLabel = (id) => lineOptions.value.find(l => l.id === id)?.label
+const getMachineLabel = (id) => machineOptions.value.find(m => m.id === id)?.label
+
+async function fetchCMFollowup() {
+  loading.value = true
+  triggerKey.value++
+  progress.value = 0
+
+  let internalProgress = 0
+  const step = () => {
+    if (internalProgress < 100) {
+      internalProgress += 1
+      progress.value = internalProgress
+      setTimeout(step, 15)
+    }
+  }
+  step()
+
+  try {
+    const res = await api.get('/smartandon/cmFollowup', {
+      params: {
+        startDate: dayjs(filters.value.start_date).format('YYYY-MM-DD'),
+        endDate: dayjs(filters.value.end_date).format('YYYY-MM-DD'),
+      }
+    })
+
+    const raw = res.data?.data || []
+    console.log("RAW BACKEND DATA:", raw);
+    const mapped = raw.map((item, idx) => {
+      let cms = []
+      try {
+        cms = JSON.parse(item.fpermanet_cm || '[]')
+      } catch {
+        cms = []
+      }
+
+      const first = cms[0] || {}
+      const status = cms.some(cm => cm.judg === true) ? 'OK' : 'NOT YET'
+
+      const schedule = cms
+        .map(cm => {
+          if (!cm.datePlan) return null
+          const m = dayjs(cm.datePlan).month() + 1
+          return m >= 1 && m <= 12 ? m : null
+        })
+        .filter(Boolean)
+
+      return {
+        no: idx + 1,
+        line: item.fline || '-',
+        machine: item.fmc_name || '-',
+        date: item.fstart_time ? dayjs(item.fstart_time).format('YYYY-MM-DD') : '-',
+        problem: item.ferror_name || '-',
+        duration: item.fdur || '-',
+        rootcause: first.cmCategory || '-',
+        countermeasure: first.cmDesc || '-',
+        dueDate: first.datePlan || '-',
+        pic: first.pic || '-',
+        status,
+        kategori: first.cmCategory || '-',
+        reason_occurred: status === 'OK',
+        reason_delayed: false,
+        schedule
+      }
+    })
+
+    console.log("MAPPED:", mapped);
+
+    tableData.value = mapped
+    console.log("FINAL TABLE DATA:", tableData.value);
+
+  } catch (err) {
+    console.error("Failed to fetch CM Followup:", err)
+    tableData.value = []
+  } finally {
+    await new Promise(resolve => {
+      const wait = () => {
+        if (progress.value >= 100) resolve()
+        else setTimeout(wait, 30)
+      }
+      wait()
+    })
+
+    loading.value = false
+  }
+}
 
 const filteredData = computed(() => {
-  if (filters.value.category === "Thema") {
-    return []
-  }
+  const keyword = filters.value.keyword?.toLowerCase() || ''
 
   return tableData.value.filter(item => {
-    const lineMatch = filters.value.line ? item.line === getLineLabel(filters.value.line) : true
-    const machineMatch = filters.value.machine ? item.machine === getMachineLabel(filters.value.machine) : true
 
-    const keyword = filters.value.keyword?.toLowerCase() || ''
-    const searchMatch = !keyword || 
-      item.machine.toLowerCase().includes(keyword) ||
-      item.problem.toLowerCase().includes(keyword) ||
-      item.countermeasure.toLowerCase().includes(keyword) ||
-      item.pic.toLowerCase().includes(keyword)
+    let lineMatch = true
+    if (filters.value.line) {
+      const expected = getLineLabel(filters.value.line)?.toLowerCase()
+      lineMatch = expected ? item.line.toLowerCase() === expected : true
+    }
 
-      let categoryMatch = true
-      if (filters.value.category === "Taskforce") {
-        categoryMatch = item.problem?.toLowerCase().includes("taskforce")
-      }
+    let machineMatch = true
+    if (filters.value.machine) {
+      const expected = getMachineLabel(filters.value.machine)?.toLowerCase()
+      machineMatch = expected ? item.machine.toLowerCase() === expected : true
+    }
+
+    const searchMatch =
+      item.machine?.toLowerCase().includes(keyword) ||
+      item.problem?.toLowerCase().includes(keyword) ||
+      item.countermeasure?.toLowerCase().includes(keyword) ||
+      item.pic?.toLowerCase().includes(keyword)
+
+    let categoryMatch = true
+    if (filters.value.category === "Taskforce") {
+      categoryMatch = item.problem?.toLowerCase().includes("taskforce")
+    }
 
     return lineMatch && machineMatch && searchMatch && categoryMatch
   })
@@ -105,60 +181,18 @@ async function loadInitialData() {
       api.get('/smartandon/line')
     ])
 
-    if (machineResponse.status !== 200 || lineResponse.status !== 200) {
-      throw new Error('Failed to load line/machine data')
-    }
-
     machineOptions.value = (machineResponse.data || []).map(m => ({
       id: m.fid,
       label: m.fmc_name
     }))
+
     lineOptions.value = (lineResponse.data || []).map(l => ({
       id: l.fid,
       label: l.fline
     }))
-  } catch (error) {
-    console.error('Failed to load line/machine data:', error)
-  } finally {
-    loading.value = false
-  }
-}
-
-async function fetchCMFollowup() {
-  loading.value = true
-  triggerKey.value++
-  progress.value = 0
-  let internalProgress = 0
-  const step = () => { 
-    if (internalProgress < 100) { 
-      internalProgress += 1; 
-      progress.value = internalProgress; 
-      setTimeout(step, 15) 
-    } 
-  }
-  step()
-
-  try {
-    const apiFilters = { ...filters.value }
-    const rawData = await getCMFollowup(apiFilters)
-
-    if (filters.value.category === "Thema") {
-      console.log("Filtering for Thema category")
-      rawData = []
-    }
-
-    tableData.value = rawData
   } catch (err) {
-    console.error('Error fetching CMFollowup data:', err)
-    tableData.value = []
+    console.error("Failed load machine/line:", err)
   } finally {
-    await new Promise(resolve => {
-      const check = () => {
-        if (progress.value >= 100) resolve()
-        else setTimeout(check, 30)
-      }
-      check()
-    })
     loading.value = false
   }
 }
@@ -171,12 +205,13 @@ function resetFilters() {
     end_date: dayjs().format('YYYY-MM-DD'),
     keyword: '',
     category: '',
-    shift: '',
+    shift: ''
   }
   fetchCMFollowup()
 }
 
-onMounted(() => {
-  loadInitialData().then(fetchCMFollowup)
+onMounted(async () => {
+  await loadInitialData()
+  await fetchCMFollowup()
 })
 </script>

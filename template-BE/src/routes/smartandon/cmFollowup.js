@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const cmFollowupController = require('../../controllers/smartandon/cmFollowup.controller');
+const controller = require('../../controllers/smartandon/cmFollowup.controller');
 
-router.get('/cm-followup', cmFollowupController.getFollowups);
+router.get('/cmFollowup', controller.getFollowups);
+router.get('/cm-followup', controller.getFollowups);
 
 module.exports = router;

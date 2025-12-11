@@ -94,7 +94,7 @@ const defaultRoutes = [
     route: summaryRoutes,
   },
   {
-    path: '/cm-followup',
+    path: '/smartandon',
     route: cmFollowupRoutes,
   },
   {

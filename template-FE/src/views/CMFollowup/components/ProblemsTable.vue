@@ -31,8 +31,8 @@
           <CCol>
             <CRow style="max-height: 750px; overflow-y: auto; overflow-x: auto; display: block;">
               <CTable bordered responsive hover-align="middle" class="text-sm mb-2"
-                      style="min-width: 1000px; width: 100%;">
-                
+                style="min-width: 1000px; width: 100%;">
+
                 <CTableHead>
                   <CTableRow class="bg-gray-100 text-center">
                     <CTableHeaderCell rowspan="3">No</CTableHeaderCell>
@@ -66,8 +66,8 @@
 
                 <CTableBody>
                   <CTableRow v-for="(row, idx) in data" :key="idx" class="text-center"
-                    :class="{ 'table-danger': row.status === 'NOT YET' }">
-                    
+                    :class="{ 'table-danger': row.status?.toUpperCase() !== 'OK' }">
+
                     <CTableDataCell>{{ row.no }}</CTableDataCell>
                     <CTableDataCell>{{ row.line }}</CTableDataCell>
                     <CTableDataCell>{{ row.machine }}</CTableDataCell>
