@@ -1,11 +1,4 @@
 <template>
-  <CRow>
-    <CCol>
-      <h3>CM Followup</h3>
-      <p>Post-problem countermeasure tracking</p>
-    </CCol>
-  </CRow>
-
   <SearchFilters :filterStartDate="filters.start_date" :filterFinishDate="filters.end_date" :selectedLine="filters.line"
     :selectedMachineName="filters.machine" :searchKeyword="filters.keyword" :selectedCategory="filters.category"
     :selectedShift="filters.shift" :lineOptions="lineOptions" :machineOptions="machineOptions" :loading="loading"

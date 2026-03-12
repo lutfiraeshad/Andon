@@ -147,7 +147,7 @@ export default {
     CFormLabel,
     CButtonGroup,
   },
-  emits: ['freq', 'ltb', 'download', 'filterCategory'],
+  emits: ['freq', 'ltr', 'download', 'filterCategory'],
   props: {
     isLoading: {
       type: Boolean,

@@ -138,8 +138,8 @@
             },
             {
               component: 'CNavItem',
-              to: '/app/LTBSummary',
-              name: 'LTB Report Status',
+              to: '/app/LTRSummary',
+              name: 'LTR Report Status',
               icon: 'cilDescription',
               parentId: 'ROOT',
             },

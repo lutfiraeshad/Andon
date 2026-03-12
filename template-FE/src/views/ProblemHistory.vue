@@ -126,7 +126,7 @@
                     <CButton style="width: 100%; font-weight: bold; color: white" color="info" @click="freq">Frequency Problem</CButton>
                   </CCol>
                   <CCol sm="7">
-                    <CButton style="width: 50%; font-weight: bold; color: white" color="info" @click="ltb">LTB</CButton>
+                    <CButton style="width: 50%; font-weight: bold; color: white" color="info" @click="ltr">LTR</CButton>
                   </CCol>
                 </CRow>
               </CCol>
@@ -153,7 +153,7 @@
                     <CTableHeaderCell scope="col">Line</CTableHeaderCell>
                     <CTableHeaderCell scope="col">Duration</CTableHeaderCell>
                     <CTableHeaderCell scope="col">Actions</CTableHeaderCell>
-                    <CTableHeaderCell scope="col">LTB Reports</CTableHeaderCell>
+                    <CTableHeaderCell scope="col">LTR Reports</CTableHeaderCell>
                   </CTableRow>
                 </CTableHead>
                 <CTableBody>
@@ -176,9 +176,9 @@
                           shape="rounded-pill" 
                           color="info" 
                           style="font-size: small; font-weight: bold; color: white;" 
-                          @click="onClickLtbReport(problem)"
+                          @click="onClickLtrReport(problem)"
                         >
-                          View LTB Report
+                          View LTR Report
                         </CButton>
                       </CTableDataCell>
                   </CTableRow>
@@ -575,7 +575,7 @@ export default {
         } else if (this.problemCategory == 2) {
           this.problemCategoryName = "Chokotei";
         } else if (this.problemCategory == 3) {
-          this.problemCategoryName = "LTB";
+          this.problemCategoryName = "LTR";
         } else {
           this.problemCategoryName = "";
         }
@@ -647,10 +647,10 @@ export default {
       }
     },
 
-    onClickLtbReport(problem) {
-      // Placeholder for LTB Report button click handler
-      // For example, navigate to LTB report page or show modal with report details
-      alert(`LTB Report clicked for problem ID: ${problem.fid}`);
+    onClickLtrReport(problem) {
+      // Placeholder for LTR Report button click handler
+      // For example, navigate to LTR report page or show modal with report details
+      alert(`LTR Report clicked for problem ID: ${problem.fid}`);
     },
 
     formatDate(dateString) {

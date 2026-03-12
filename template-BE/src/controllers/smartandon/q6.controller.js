@@ -22,7 +22,7 @@ const getQ6AnalysisController = async (req, res, next) => {
     const isAbnormalFlag = String(isAbnormalRaw) === 'true';
     const isFreqFlag = String(isFreqRaw) === 'true';
 
-    let ltbClause = `AND (
+    let ltrClause = `AND (
         (fdur >= 120 AND (fline = 'Cylinder Head' OR fline = 'Cylinder Block' OR fline = 'Crank shaft' OR fline = 'Cam Shaft' OR fline = 'HPDC' OR fline = 'LPDC'))
       ) OR (
         (fdur >= 15 AND fline = 'ASSY LINE')
@@ -30,13 +30,13 @@ const getQ6AnalysisController = async (req, res, next) => {
 
     if (line && line !== 'ALL') {
       if (line === 'ASSY LINE') {
-        ltbClause = `AND fdur >= 15 AND (fline = 'ASSY LINE')`;
+        ltrClause = `AND fdur >= 15 AND (fline = 'ASSY LINE')`;
       } else {
-        ltbClause = `AND fdur >= 120 AND (fline = '${line}')`;
+        ltrClause = `AND fdur >= 120 AND (fline = '${line}')`;
       }
     }
 
-    const where = `fstart_time BETWEEN '${startDate}' AND '${endDate}' ${ltbClause} AND fstep_new NOT LIKE '%"quick6":""%' AND fstep_new <> '[]'`;
+    const where = `fstart_time BETWEEN '${startDate}' AND '${endDate}' ${ltrClause} AND fstep_new NOT LIKE '%"quick6":""%' AND fstep_new <> '[]'`;
 
     const sql = `
       SELECT fid, fline, ferror_name, fstep_new
@@ -155,7 +155,7 @@ const getO6AnalysisController = async (req, res, next) => {
 
     const isFreqFlag = String(isFreqRaw) === 'true';
 
-    let ltbClause = `AND (
+    let ltrClause = `AND (
         (fdur >= 120 AND (fline = 'Cylinder Head' OR fline = 'Cylinder Block' OR fline = 'Crank shaft' OR fline = 'Cam Shaft' OR fline = 'HPDC' OR fline = 'LPDC'))
       ) OR (
         (fdur >= 15 AND fline = 'ASSY LINE')
@@ -163,13 +163,13 @@ const getO6AnalysisController = async (req, res, next) => {
 
     if (line && line !== 'ALL') {
       if (line === 'ASSY LINE') {
-        ltbClause = `AND fdur >= 15 AND (fline = 'ASSY LINE')`;
+        ltrClause = `AND fdur >= 15 AND (fline = 'ASSY LINE')`;
       } else {
-        ltbClause = `AND fdur >= 120 AND (fline = '${line}')`;
+        ltrClause = `AND fdur >= 120 AND (fline = '${line}')`;
       }
     }
 
-    const where = `fstart_time BETWEEN '${startDate}' AND '${endDate}' ${ltbClause} AND oCategory IS NOT NULL`;
+    const where = `fstart_time BETWEEN '${startDate}' AND '${endDate}' ${ltrClause} AND oCategory IS NOT NULL`;
 
     const sql = `
       SELECT fid, fline, ferror_name, fdur, oCategory, fstep_new

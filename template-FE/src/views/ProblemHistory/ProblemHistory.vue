@@ -59,11 +59,11 @@
           :filteredTambahAnalisisLama="filteredTambahAnalisisLama"
           @editProblem="onClickInput"
           @deleteProblem="onDeleteProblem"
-          @viewLtbReport="onClickLtbReport"
-          @downloadLtbReport="downloadLtbReport"
+          @viewLtrReport="onClickLtrReport"
+          @downloadLtrReport="downloadLtrReport"
           @goToPage="goToPage"
           @freq="freq"
-          @ltb="ltb"
+          @ltr="ltr"
           @download="downloadExcel"
           @filterCategory="onFilterCategory"
           @sort="onSort"
@@ -195,7 +195,7 @@ export default {
       problemCategoryOptions: [
         { id: 1, label: 'Small' },
         { id: 2, label: 'Chokotei' },
-        { id: 3, label: 'LTB' },
+        { id: 3, label: 'LTR' },
       ],
 
       q6Options: [
@@ -751,8 +751,8 @@ export default {
       }
     },
 
-    onClickLtbReport(problem) {
-      alert(`LTB Report clicked for problem ID: ${problem.fid}`)
+    onClickLtrReport(problem) {
+      alert(`LTR Report clicked for problem ID: ${problem.fid}`)
     },
 
     async saveSubmit(submitData) {
@@ -910,7 +910,7 @@ export default {
       }
     },
 
-    async downloadLtbReport(problem) {
+    async downloadLtrReport(problem) {
       if (!problem.file_report || !problem.fid) {
         alert('No report file available for download.')
         return
@@ -1168,7 +1168,7 @@ export default {
       const categories = {
         1: 'Small',
         2: 'Chokotei', 
-        3: 'LTB',
+        3: 'LTR',
         4: 'SLTR',
       };
       return categories[categoryId] || 'Unknown';

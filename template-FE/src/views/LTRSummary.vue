@@ -1,11 +1,4 @@
 <template>
-  <CRow>
-    <CCol>
-      <h3>LTB Report Status</h3>
-      <p>Problem (≥ 120 min, ASSY LINE ≥ 15 min)</p>
-    </CCol>
-  </CRow>
-
   <CCard class="mb-3 custom-card">
     <CCardBody class="d-flex justify-content-between align-items-center custom-card p-2">
       <CNav variant="tabs">
@@ -114,7 +107,7 @@
             <CCardBody>
               <CRow class="mb-3">
                 <CCol>
-                  <CCardTitle style="font-size: medium; height: 35px; color: black;">LTB Summary Chart</CCardTitle>
+                  <CCardTitle style="font-size: medium; height: 35px; color: black;">LTR Summary Chart</CCardTitle>
                 </CCol>
               </CRow>
               <CRow>
@@ -218,7 +211,7 @@ import {
   CTableDataCell
 } from '@coreui/vue'
 import { Search } from 'lucide-vue-next'
-import LegendStatus from '@/components/LTBSummary/LegendStatus.vue'
+import LegendStatus from '@/components/LTRSummary/LegendStatus.vue'
 import api from '@/apis/CommonAPI'
 import ApexCharts from 'vue3-apexcharts'
 import EditProblemModal from './ProblemHistory/EditProblemModal.vue'
@@ -234,7 +227,7 @@ const LINE_MAP = {
 }
 
 export default {
-  name: 'LTBSummary',
+  name: 'LTRSummary',
   components: {
     CContainer,
     CRow,
@@ -317,7 +310,7 @@ export default {
         },
         yaxis: {
           title: {
-            text: 'LTB Total'
+            text: 'LTR Total'
           },
           min: 0
         },
@@ -334,7 +327,7 @@ export default {
         }
       },
       chartSeries: [{
-        name: 'LTB Total',
+        name: 'LTR Total',
         data: []
       }],
       visibleEditModal: false,
@@ -404,7 +397,7 @@ export default {
 
       return {
         labels: monthLabels,
-        datasets: [{ label: 'LTB Total in ' + this.selectedYear, backgroundColor: '#007bff', data: monthlyData }]
+        datasets: [{ label: 'LTR Total in ' + this.selectedYear, backgroundColor: '#007bff', data: monthlyData }]
       }
     }
   },
@@ -469,30 +462,30 @@ export default {
         counts[key] += 1
       })
       const sortedKeys = Object.keys(counts).sort()
-      return { labels: sortedKeys, datasets: [{ label: 'Total LTB', backgroundColor: '#007bff', data: sortedKeys.map(key => counts[key]) }] }
+      return { labels: sortedKeys, datasets: [{ label: 'Total LTR', backgroundColor: '#007bff', data: sortedKeys.map(key => counts[key]) }] }
     },
     async fetchData() {
       this.isLoading = true
       try {
-        const response = await api.get('/summary/ltb-summary')
+        const response = await api.get('/summary/ltr-summary')
         if (response.status !== 200) {
-          throw new Error('Failed to fetch LTB summary, status: ' + response.status)
+          throw new Error('Failed to fetch LTR summary, status: ' + response.status)
         }
         let raw = response.data.data.delayProblems
         raw = Array.isArray(raw[0]) ? raw[0] : raw
-        console.log('▶️ RAW SAMPLE:', raw[0])
-        console.log('📋 Total problems loaded:', raw.length)
-        console.log('📅 Available years:', this.yearOptions)
+        console.log('RAW SAMPLE:', raw[0])
+        console.log('Total problems loaded:', raw.length)
+        console.log('Available years:', this.yearOptions)
 
         this.problems = this.prepareProblems(raw)
         this.graphData = this.prepareGraphData(this.problems)
 
-        console.log('✅ Problems processed:', this.problems.length)
-        console.log('📊 Graph data prepared:', this.graphData)
+        console.log('Problems processed:', this.problems.length)
+        console.log('Graph data prepared:', this.graphData)
 
         if (this.yearOptions.length > 0) {
           this.selectedYear = this.yearOptions[0]
-          console.log('🎯 Selected year set to:', this.selectedYear)
+          console.log('Selected year set to:', this.selectedYear)
         }
         // Initialize chart series with empty data
         this.updateChartSeries()
@@ -507,22 +500,22 @@ export default {
       try {
         const response = await api.get(`/summary/ltr-sltr-summary?type=${type}`)
         if (response.status !== 200) {
-          throw new Error('Failed to fetch filtered LTB summary, status: ' + response.status)
+          throw new Error('Failed to fetch filtered LTR summary, status: ' + response.status)
         }
         let raw = response.data.data.delayProblems
         raw = Array.isArray(raw[0]) ? raw[0] : raw
-        console.log(`▶️ RAW SAMPLE for ${type}:`, raw[0])
-        console.log(`📋 Total ${type} problems loaded:`, raw.length)
+        console.log(`RAW SAMPLE for ${type}:`, raw[0])
+        console.log(`Total ${type} problems loaded:`, raw.length)
 
         this.problems = this.prepareProblems(raw)
         this.graphData = this.prepareGraphData(this.problems)
 
-        console.log(`✅ ${type} Problems processed:`, this.problems.length)
-        console.log('📊 Graph data prepared:', this.graphData)
+        console.log(`${type} Problems processed:`, this.problems.length)
+        console.log('Graph data prepared:', this.graphData)
 
         if (this.yearOptions.length > 0) {
           this.selectedYear = this.yearOptions[0]
-          console.log('🎯 Selected year set to:', this.selectedYear)
+          console.log('Selected year set to:', this.selectedYear)
         }
         // Initialize chart series with empty data
         this.updateChartSeries()
@@ -554,7 +547,7 @@ export default {
       const monthlyData = Array.from({ length: 12 }, (_, index) => monthlyCounts[index] || 0)
       this.chartSeries[0].data = monthlyData
 
-      console.log('📊 Chart series updated:', {
+      console.log('Chart series updated:', {
         selectedYear: this.selectedYear,
         monthlyData: monthlyData,
         chartSeries: this.chartSeries[0].data

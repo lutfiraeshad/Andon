@@ -1714,11 +1714,11 @@ export default {
         route: '/app/MTBFMTTR',
       },
       {
-        title: 'LTB Report Status',
+        title: 'LTR Report Status',
         icon: 'cilDescription',
         description: 'Last Time Buy reporting and analysis',
         color: 'secondary',
-        route: '/app/LTBSummary',
+        route: '/app/LTRSummary',
       },
       {
         title: 'KY Machines',

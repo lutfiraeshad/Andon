@@ -523,7 +523,7 @@ const generatedStepRepairCellDuration = async (res, problemData, uraianData, ful
     });
   }
 
-  let dirFile = `./reports/ltb/${problemData.fid}_${problemData.ferror_name}`;
+  let dirFile = `./reports/ltr/${problemData.fid}_${problemData.ferror_name}`;
   if (dirFile.includes(':')) {
     dirFile = dirFile.replace(new RegExp(':', 'g'), '_');
   }

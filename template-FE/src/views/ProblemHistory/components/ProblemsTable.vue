@@ -6,7 +6,7 @@
           <TableActions
             ref="tableActions"
             @freq="$emit('freq')"
-            @ltb="$emit('ltb')"
+            @ltr="$emit('ltr')"
             @filterCategory="onFilterCategory"
             @download="$emit('download')"
             :problemsData="problems"
@@ -57,7 +57,7 @@
                       </span>
                     </CTableHeaderCell>
                     <CTableHeaderCell scope="col">Actions</CTableHeaderCell>
-                    <CTableHeaderCell scope="col">LTB Reports</CTableHeaderCell>
+                    <CTableHeaderCell scope="col">LTR Reports</CTableHeaderCell>
                     <CTableHeaderCell scope="col">Delete</CTableHeaderCell>
 
                     <!-- <CTableHeaderCell scope="col">Terjadi</CTableHeaderCell>
@@ -132,9 +132,9 @@
                             font-weight: bold;
                             color: white;
                           "
-                          @click="$emit('downloadLtbReport', problem)"
+                          @click="$emit('downloadLtrReport', problem)"
                         >
-                          Download LTB Report
+                          Download LTR Report
                         </CButton>
                       </div>
                     </CTableDataCell>
@@ -264,11 +264,11 @@ export default {
   emits: [
     'editProblem',
     'deleteProblem',
-    'viewLtbReport',
-    'downloadLtbReport',
+    'viewLtrReport',
+    'downloadLtrReport',
     'goToPage',
     'freq',
-    'ltb',
+    'ltr',
     'download',
     'repeat',
     'ltr',

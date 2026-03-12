@@ -221,13 +221,13 @@ const appRoutes = [
   },
   
   {
-    path: '/app/LTBSummary',
-    name: 'LTB Summary',
+    path: '/app/LTRSummary',
+    name: 'LTR Summary',
     component: () =>
-      import(/* webpackChunkName: "reports" */ '@/views/LTBSummary.vue'),
+      import(/* webpackChunkName: "reports" */ '@/views/LTRSummary.vue'),
     meta: {
       requiresAuth: true,
-      title: 'LTB Summary',
+      title: 'LTR Summary',
     },
   },
   {

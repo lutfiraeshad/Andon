@@ -467,11 +467,11 @@ export default {
         route: '/realtime-pareto'
       },
       {
-        title: 'LTB Report Status',
+        title: 'LTR Report Status',
         icon: 'FileText',
         description: 'Last Time Buy reporting and analysis',
         color: 'secondary',
-        route: '/app/LTBSummary'
+        route: '/app/LTRSummary'
       },
       {
         title: 'CM Followup',

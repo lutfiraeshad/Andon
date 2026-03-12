@@ -1,12 +1,5 @@
 <template>
     <CContainer fluid>
-        <CRow>
-            <CCol>
-                <h3>KY Machines</h3>
-                <p>Machine hazard monitoring & records</p>
-            </CCol>
-        </CRow>
-
         <!-- FILTER SECTION -->
         <CRow>
             <CCol :xs="12">
@@ -46,7 +39,7 @@
 
         <!-- TABLE -->
         <CTable hover bordered v-else>
-            <CTableHead>
+            <CTableHead color="dark">
                 <CTableRow>
                     <CTableHeaderCell>No</CTableHeaderCell>
                     <CTableHeaderCell>Line</CTableHeaderCell>

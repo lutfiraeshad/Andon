@@ -1,7 +1,7 @@
 const httpStatus = require('http-status');
 const { sequelize } = require('../../models');
 
-const getLTBSummary = async (req, res, next) => {
+const getLTRSummary = async (req, res, next) => {
   try {
     const { problemCategory } = req.query;
 
@@ -96,7 +96,7 @@ const getLTBSummary = async (req, res, next) => {
     }));
 
     res.status(httpStatus.OK).json({
-      message: 'LTB Summary fetched successfully',
+      message: 'LTR Summary fetched successfully',
       data: {
         delayProblems: data,
         count: [0, 0, 0, 0],
@@ -176,6 +176,6 @@ const getLTRSLTRSummary = async (req, res, next) => {
 };
 
 module.exports = {
-  getLTBSummary,
+  getLTRSummary,
   getLTRSLTRSummary,
 };

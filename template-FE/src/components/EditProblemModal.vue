@@ -280,7 +280,7 @@
               <option disabled value="">Choose problem Category...</option>
               <option :value="1">Small</option>
               <option :value="2">Chokotei</option>
-              <option :value="3">LTB</option>
+              <option :value="3">LTR</option>
           </CFormSelect>
         </CCol>
 

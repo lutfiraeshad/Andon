@@ -110,7 +110,7 @@ exports.downloadTemplate = async (req, res, next) => {
       res,
       problemData,
       tbRUraianData,
-      './reports/template/draft_ltb.xlsx'
+      './reports/template/draft_ltr.xlsx'
     );
     console.log('generatedExcelPath:', generatedExcelPath);
 
